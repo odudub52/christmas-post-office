@@ -255,8 +255,10 @@
       while (i < lines.length) {
         const line = lines[i];
         const nextLine = lines[i + 1];
+        const isBilingualFirstLine =
+          line.startsWith('「') || line.startsWith('"') || line.startsWith('“');
 
-        if (line.startsWith('「') && nextLine && nextLine.startsWith('(')) {
+        if (isBilingualFirstLine && nextLine && nextLine.startsWith('(')) {
           const wrap = document.createElement('div');
           wrap.className = compact ? 'bilingual-inline' : 'bilingual-block';
 
