@@ -46,11 +46,11 @@
           </div>
         </section>
 
-        <!-- 2. 미연시 캐릭터 화면 + 편지 열람 + 유저노트/답장 화면 -->
+        <!-- 2. 미연시 캐릭터 화면 + 유저노트/답장 화면 -->
         <section
           id="letterView"
           class="letter-view"
-          aria-labelledby="letterCharacterName"
+          aria-labelledby="vnNameplate"
           hidden
         >
           <div class="letter-topbar">
@@ -101,8 +101,8 @@
             </div>
           </section>
 
-          <!-- 크림색 편지지 (고정 첫 편지) -->
-          <article class="letter-sheet">
+          <!-- 크림색 편지지 (firstLetter가 있을 때만 표시, 비어 있으면 숨김) -->
+          <article id="firstLetterSheet" class="letter-sheet" hidden>
             <div class="letter-sheet-inner">
               <header class="letter-meta">
                 <p class="letter-date" id="letterDate"></p>

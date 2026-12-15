@@ -45,6 +45,7 @@
     vnLineCounter: document.getElementById('vnLineCounter'),
     vnPrevLineBtn: document.getElementById('vnPrevLineBtn'),
     vnNextLineBtn: document.getElementById('vnNextLineBtn'),
+    firstLetterSheet: document.getElementById('firstLetterSheet'),
     letterDate: document.getElementById('letterDate'),
     letterCharacterName: document.getElementById('letterCharacterName'),
     letterCharacterRole: document.getElementById('letterCharacterRole'),
@@ -357,10 +358,11 @@
     el.vnRolePill.textContent = char.role || '';
     renderRichLetterInto(el.vnDialogueText, lines[idx], { compact: true });
 
-    el.vnLineCounter.textContent = `장면 ${idx + 1} / ${lines.length}`;
+    el.vnLineCounter.textContent = `대사 ${idx + 1} / ${lines.length}`;
     el.vnPrevLineBtn.disabled = idx === 0;
-    el.vnNextLineBtn.disabled = idx >= lines.length - 1;
-    el.vnNextLineBtn.textContent = idx >= lines.length - 1 ? '아래 편지 읽기 ↓' : '다음 대사';
+    const isLast = idx >= lines.length - 1;
+    el.vnNextLineBtn.disabled = false;
+    el.vnNextLineBtn.textContent = isLast ? '아래에서 답장 쓰기 ↓' : '다음 대사';
   }
 
   function renderReplyArea(char) {
@@ -425,7 +427,15 @@
 
     showStandingSprite(char);
     renderVnDialogue(char);
-    renderRichLetterInto(el.firstLetterBody, char.firstLetter);
+
+    const hasFirstLetter = Boolean(char.firstLetter && char.firstLetter.trim());
+    el.firstLetterSheet.hidden = !hasFirstLetter;
+    if (hasFirstLetter) {
+      renderRichLetterInto(el.firstLetterBody, char.firstLetter);
+    } else {
+      el.firstLetterBody.textContent = '';
+    }
+
     renderReplyArea(char);
 
     el.mailboxView.hidden = true;
@@ -630,6 +640,9 @@
       if (state.vnLineIndex < maxIdx) {
         state.vnLineIndex += 1;
         renderVnDialogue(char);
+      } else {
+        const target = el.replyComposerCard.hidden ? el.exchangeCompleteArea : el.replyComposerCard;
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
 
