@@ -10,11 +10,10 @@
  */
 window.POST_OFFICE_CONFIG = {
   // 'test' (예시 답장, 요금 0원) 또는 'live' (실제 Cloud Run + Vertex AI 호출)
-  MODE: 'test',
+  MODE: 'live',
 
   // 운영 모드에서 사용할 Cloud Run 백엔드 주소 (끝에 슬래시 / 없이 입력)
-  // 예: 'https://christmas-post-office-api-xxxxxxxx-du.a.run.app'
-  API_BASE_URL: '',
+  API_BASE_URL: 'https://christmas-post-office-api-949724653881.asia-northeast3.run.app',
 
   // 화면에 표시되는 이벤트 이름과 안내 문구
   EVENT_TITLE: '크리스마스 우체국',
