@@ -18,7 +18,7 @@ window.POST_OFFICE_CONFIG = {
   // 화면에 표시되는 이벤트 이름과 안내 문구
   EVENT_TITLE: '크리스마스 우체국',
   EVENT_SUBTITLE: '겨울밤 우편함에 도착한 일곱 통의 편지',
-  POSTMARK_TEXT: 'CHRISTMAS POST · DEC 25',
+  POSTMARK_TEXT: '12월 25일 특별 소인',
 
   // 유저 답장 입력 글자 수 상한 (유저노트/장기기억 칸은 글자 수 제한 없음!)
   MAX_REPLY_CHARS: 1000,

@@ -225,9 +225,10 @@
   function renderMailbox() {
     el.envelopeList.textContent = '';
 
-    CHARACTERS.forEach((char) => {
+    CHARACTERS.forEach((char, idx) => {
       const itemWrap = document.createElement('div');
       itemWrap.setAttribute('role', 'listitem');
+      itemWrap.className = idx === 0 ? 'envelope-item is-featured' : 'envelope-item';
 
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -240,6 +241,10 @@
 
       const postmark = document.createElement('span');
       postmark.className = 'postmark-mini';
+      const idxSpan = document.createElement('span');
+      idxSpan.className = 'envelope-index';
+      idxSpan.textContent = String(idx + 1).padStart(2, '0');
+      postmark.appendChild(idxSpan);
       postmark.appendChild(createPostmarkWavesSvg());
       const codeSpan = document.createElement('span');
       codeSpan.textContent = char.stampCode || '1225';

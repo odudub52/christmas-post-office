@@ -1,25 +1,27 @@
 :root {
-  --bg-desk: #241319;
-  --bg-desk-deep: #150a0e;
-  --wine-deep: #5a1826;
-  --wine-main: #722132;
-  --wine-soft: #8e3244;
-  --cream-paper: #faf4e7;
-  --cream-envelope: #f3ead7;
-  --gold-antique: #b48d48;
-  --gold-soft: #cfa968;
-  --gold-line: rgba(180, 141, 72, 0.42);
-  --forest-accent: #2c4739;
-  --ink-primary: #2b1f1c;
-  --ink-secondary: #5c4943;
-  --ink-muted: #7a6861;
-  --danger-bg: #fceeee;
-  --danger-border: #c56a6a;
-  --danger-text: #7d1f26;
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-  --font-serif: 'Gowun Batang', Georgia, serif;
+  /* 크리스마스 에디토리얼 팔레트: 아카이브 크림 종이 + 짙은 와인 + 전나무 숲록 + 빛바랜 금박 */
+  --paper-bg: #f3ece0;
+  --paper-surface: #fbf7ef;
+  --paper-card: #f7f1e5;
+  --paper-inset: #efe6d6;
+  --wine-deep: #5e1725;
+  --wine-main: #762031;
+  --wine-tint: rgba(118, 32, 49, 0.065);
+  --pine-deep: #1e352b;
+  --pine-mid: #2b493c;
+  --pine-tint: rgba(30, 53, 43, 0.075);
+  --gold-antique: #9d793b;
+  --gold-soft: #c8a464;
+  --rule-hairline: rgba(94, 23, 37, 0.16);
+  --rule-gold: rgba(157, 121, 59, 0.42);
+  --ink-primary: #221917;
+  --ink-secondary: #51423e;
+  --ink-muted: #786862;
+  --danger-bg: #fcedee;
+  --danger-border: #bf6468;
+  --danger-text: #7d1c24;
+  --font-display: 'Noto Serif KR', 'Gowun Batang', Georgia, serif;
+  --font-serif: 'Gowun Batang', 'Noto Serif KR', Georgia, serif;
   --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -31,7 +33,7 @@
 
 html {
   font-size: 16px;
-  background-color: var(--bg-desk-deep);
+  background-color: var(--paper-bg);
   color: var(--ink-primary);
 }
 
@@ -41,8 +43,9 @@ body {
   font-family: var(--font-sans);
   line-height: 1.72;
   background:
-    radial-gradient(circle at 50% 0%, rgba(114, 33, 50, 0.34), transparent 58%),
-    linear-gradient(180deg, var(--bg-desk) 0%, var(--bg-desk-deep) 100%);
+    linear-gradient(180deg, rgba(157, 121, 59, 0.07) 0%, transparent 240px),
+    var(--paper-bg);
+  color: var(--ink-primary);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -53,155 +56,216 @@ input {
 }
 
 :focus-visible {
-  outline: 3px solid var(--gold-soft);
+  outline: 2.5px solid var(--wine-main);
   outline-offset: 2px;
 }
 
+/* 상단 크리스마스 와인·전나무 에디토리얼 리본 */
+.holiday-top-ribbon {
+  height: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--pine-deep) 0%,
+    var(--pine-deep) 30%,
+    var(--gold-antique) 30%,
+    var(--gold-antique) 32%,
+    var(--wine-deep) 32%,
+    var(--wine-deep) 68%,
+    var(--gold-antique) 68%,
+    var(--gold-antique) 70%,
+    var(--pine-deep) 70%,
+    var(--pine-deep) 100%
+  );
+}
+
 .page-frame {
-  width: min(680px, 100%);
+  width: min(820px, 100%);
   margin: 0 auto;
-  min-height: 100vh;
+  min-height: calc(100vh - 6px);
   display: flex;
   flex-direction: column;
-  padding: 1.2rem 1rem 2.6rem;
+  padding: 1.4rem 1.2rem 3rem;
 }
 
-/* Header */
+/* =====================================================
+   에디토리얼 마스트헤드 (잡지·특별호 제호 스타일)
+   ===================================================== */
 .site-header {
-  text-align: center;
-  padding: 1.1rem 0.5rem 1.55rem;
-  color: var(--cream-paper);
+  margin-bottom: 2.1rem;
 }
 
-.postmark-badge {
-  display: inline-flex;
+.masthead-bar {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  margin-bottom: 0.7rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.52rem 0;
+  border-top: 1.5px solid var(--ink-primary);
+  border-bottom: 1px solid var(--rule-hairline);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-secondary);
 }
 
-.postmark-ring {
-  display: inline-block;
-  padding: 0.24rem 0.9rem;
-  border-radius: 999px;
-  border: 1px dashed rgba(207, 169, 104, 0.65);
-  color: var(--gold-soft);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
+.masthead-postmark {
+  color: var(--wine-deep);
+  font-weight: 600;
+}
+
+.header-inner {
+  text-align: center;
+  padding: 1.85rem 0.75rem 1.6rem;
+  border-bottom: 2px double var(--rule-gold);
+}
+
+.editorial-botanical {
+  color: var(--pine-deep);
+  margin-bottom: 0.55rem;
 }
 
 .site-title {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 6vw, 2.25rem);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 2.85rem);
   font-weight: 700;
-  color: var(--cream-paper);
+  letter-spacing: 0.04em;
+  color: var(--wine-deep);
+  line-height: 1.2;
 }
 
 .site-subtitle {
-  margin: 0.38rem 0 0;
-  font-size: 0.94rem;
-  color: rgba(250, 244, 231, 0.78);
+  margin: 0.55rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  color: var(--ink-secondary);
 }
 
 .mode-banner {
   display: inline-block;
-  margin-top: 0.9rem;
-  padding: 0.38rem 0.92rem;
-  border-radius: 999px;
-  background: rgba(207, 169, 104, 0.16);
-  border: 1px solid rgba(207, 169, 104, 0.5);
-  color: #f3dfb5;
-  font-size: 0.8rem;
+  margin-top: 1rem;
+  padding: 0.34rem 0.9rem;
+  border: 1px solid var(--rule-gold);
+  background: var(--paper-surface);
+  color: var(--wine-deep);
+  font-size: 0.79rem;
 }
 
 .main-content {
   flex: 1;
 }
 
-/* Mailbox View */
+/* =====================================================
+   우편함 목차 (에디토리얼 봉투 스프레드)
+   ===================================================== */
 .mailbox-intro {
   text-align: center;
-  margin-bottom: 1.35rem;
-  padding: 0 0.25rem;
+  max-width: 560px;
+  margin: 0 auto 1.9rem;
+}
+
+.editorial-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--pine-mid);
+  text-align: center;
+}
+
+.editorial-kicker.left {
+  text-align: left;
 }
 
 .section-heading {
-  margin: 0 0 0.38rem;
-  font-family: var(--font-serif);
-  font-size: 1.22rem;
+  margin: 0 0 0.55rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.32rem, 3.8vw, 1.62rem);
   font-weight: 700;
-  color: #f3dfb5;
+  color: var(--ink-primary);
 }
 
 .section-guide {
   margin: 0;
   font-size: 0.9rem;
-  color: rgba(250, 244, 231, 0.82);
+  color: var(--ink-secondary);
+  word-break: keep-all;
 }
 
 .envelope-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.05rem;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.envelope-item.is-featured {
+  grid-column: 1 / -1;
 }
 
 .envelope-card {
   position: relative;
   width: 100%;
+  height: 100%;
   text-align: left;
   padding: 0;
-  border: 1px solid var(--gold-line);
-  border-radius: var(--radius-md);
-  background: linear-gradient(165deg, var(--cream-paper) 0%, var(--cream-envelope) 100%);
+  border: 1px solid rgba(94, 23, 37, 0.24);
+  border-radius: 4px;
+  background: var(--paper-surface);
   color: var(--ink-primary);
   cursor: pointer;
-  overflow: hidden;
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 18px rgba(45, 25, 20, 0.06);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.envelope-card::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(157, 121, 59, 0.24);
+  pointer-events: none;
 }
 
 .envelope-card:hover {
   transform: translateY(-3px);
-  border-color: var(--gold-antique);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  border-color: var(--wine-main);
+  box-shadow: 0 14px 28px rgba(45, 25, 20, 0.11);
+}
+
+.envelope-item.is-featured .envelope-card {
+  border-color: var(--wine-main);
+  background: linear-gradient(180deg, #fcf9f2 0%, #f6eee0 100%);
 }
 
 .envelope-flap {
   position: relative;
-  height: 50px;
-  background: linear-gradient(180deg, rgba(180, 141, 72, 0.13) 0%, rgba(180, 141, 72, 0.02) 100%);
-  border-bottom: 1px solid rgba(180, 141, 72, 0.28);
+  padding: 0.72rem 1.15rem;
+  border-bottom: 1px solid var(--rule-hairline);
+  background: linear-gradient(180deg, rgba(157, 121, 59, 0.08), transparent);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.55rem 1.1rem;
-}
-
-.envelope-flap::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -9px;
-  width: 16px;
-  height: 16px;
-  background: var(--cream-envelope);
-  border-right: 1px solid rgba(180, 141, 72, 0.28);
-  border-bottom: 1px solid rgba(180, 141, 72, 0.28);
-  transform: translateX(-50%) rotate(45deg);
+  gap: 0.5rem;
 }
 
 .postmark-mini {
   font-size: 0.72rem;
   color: var(--ink-muted);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
+  gap: 0.4rem;
+}
+
+.envelope-index {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--wine-deep);
+  margin-right: 0.15rem;
 }
 
 .postmark-waves {
-  width: 28px;
+  width: 26px;
   height: 10px;
   opacity: 0.55;
 }
@@ -209,77 +273,85 @@ input {
 .stamp-box {
   display: inline-flex;
   align-items: center;
-  gap: 0.36rem;
-  padding: 0.24rem 0.5rem;
+  gap: 0.35rem;
+  padding: 0.22rem 0.5rem;
   border: 1.5px dotted var(--wine-main);
-  border-radius: 4px;
   background: #fffdf8;
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   color: var(--wine-deep);
 }
 
 .stamp-box.variant-snowflake {
   border-color: var(--gold-antique);
-  color: #6b4e1e;
+  color: #6f521f;
 }
 
-.stamp-box.variant-holly {
-  border-color: var(--forest-accent);
-  color: var(--forest-accent);
+.stamp-box.variant-holly,
+.stamp-box.variant-pine {
+  border-color: var(--pine-deep);
+  color: var(--pine-deep);
 }
 
 .stamp-icon {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
 }
 
 .envelope-body {
-  padding: 1.15rem 1.15rem 1.12rem;
+  padding: 1.25rem 1.25rem 1.3rem;
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 1rem;
   align-items: center;
+  flex: 1;
 }
 
 .envelope-from-label {
-  margin: 0 0 0.16rem;
-  font-size: 0.76rem;
-  color: var(--ink-muted);
+  margin: 0 0 0.22rem;
+  font-size: 0.73rem;
+  letter-spacing: 0.12em;
+  color: var(--pine-mid);
 }
 
 .envelope-name {
-  margin: 0 0 0.22rem;
-  font-family: var(--font-serif);
-  font-size: 1.32rem;
+  margin: 0 0 0.28rem;
+  font-family: var(--font-display);
+  font-size: 1.34rem;
   font-weight: 700;
   color: var(--wine-deep);
 }
 
+.envelope-item.is-featured .envelope-name {
+  font-size: 1.52rem;
+}
+
 .envelope-subname {
-  margin-left: 0.4rem;
-  font-size: 0.82rem;
+  margin-left: 0.42rem;
+  font-family: var(--font-serif);
+  font-size: 0.84rem;
   font-weight: 400;
   color: var(--ink-muted);
 }
 
 .envelope-role {
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.4rem;
   font-size: 0.87rem;
-  color: var(--ink-secondary);
+  color: var(--ink-primary);
 }
 
 .envelope-note {
   margin: 0;
-  font-size: 0.81rem;
-  color: var(--ink-muted);
+  font-family: var(--font-serif);
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
 }
 
 .envelope-right {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 
 .wax-seal {
@@ -288,53 +360,57 @@ input {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-family: var(--font-serif);
-  font-size: 1.12rem;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
   font-weight: 700;
-  box-shadow: 0 4px 10px rgba(43, 19, 25, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 10px rgba(40, 18, 20, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.35);
 }
 
 .wax-seal.seal-wine {
-  background: radial-gradient(circle at 35% 30%, #983244, #681927 72%, #4a101b 100%);
+  background: radial-gradient(circle at 35% 30%, #983143, #641726 74%, #450d18 100%);
   color: #f6e7c8;
-  border: 1.5px solid rgba(246, 231, 200, 0.35);
+  border: 1.5px solid rgba(246, 231, 200, 0.38);
 }
 
 .wax-seal.seal-gold {
-  background: radial-gradient(circle at 35% 30%, #d5b26e, #a57e3a 72%, #7c5c25 100%);
+  background: radial-gradient(circle at 35% 30%, #d4b16c, #9f7937 74%, #755621 100%);
   color: #fff9ec;
   border: 1.5px solid rgba(255, 249, 236, 0.4);
 }
 
 .wax-seal.seal-forest {
-  background: radial-gradient(circle at 35% 30%, #436954, #284535 72%, #1a3024 100%);
+  background: radial-gradient(circle at 35% 30%, #3d634f, #223d30 74%, #15281f 100%);
   color: #f3e4c3;
   border: 1.5px solid rgba(243, 228, 195, 0.35);
 }
 
 .envelope-open-cta {
-  font-size: 0.77rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  color: var(--wine-main);
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  background: rgba(114, 33, 50, 0.08);
+  color: var(--wine-deep);
+  border-bottom: 1px solid var(--wine-main);
+  padding-bottom: 1px;
 }
 
 .replied-chip {
   display: inline-block;
   margin-left: 0.45rem;
   padding: 0.1rem 0.46rem;
-  border-radius: 999px;
-  font-size: 0.71rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
   font-weight: 500;
-  background: rgba(44, 71, 57, 0.13);
-  color: var(--forest-accent);
+  background: var(--pine-tint);
+  border: 1px solid rgba(30, 53, 43, 0.25);
+  color: var(--pine-deep);
   vertical-align: middle;
 }
 
-/* Letter View */
+/* =====================================================
+   편지 / 미연시 열람 화면
+   ===================================================== */
 .letter-view {
+  max-width: 680px;
+  margin: 0 auto;
   animation: fadeSlideIn 0.26s ease;
 }
 
@@ -354,7 +430,9 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 0.95rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule-hairline);
   flex-wrap: wrap;
 }
 
@@ -362,39 +440,41 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
-  padding: 0.52rem 0.92rem;
-  border-radius: 999px;
-  border: 1px solid rgba(207, 169, 104, 0.45);
-  background: rgba(250, 244, 231, 0.08);
-  color: var(--cream-paper);
-  font-size: 0.87rem;
+  padding: 0.46rem 0.9rem;
+  border-radius: 2px;
+  border: 1px solid rgba(94, 23, 37, 0.32);
+  background: var(--paper-surface);
+  color: var(--wine-deep);
+  font-size: 0.85rem;
+  font-weight: 500;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .back-btn:hover {
-  background: rgba(250, 244, 231, 0.16);
-  border-color: var(--gold-soft);
+  background: var(--wine-tint);
+  border-color: var(--wine-deep);
 }
 
 .letter-stamp-tag {
-  font-size: 0.78rem;
-  color: var(--gold-soft);
-  letter-spacing: 0.06em;
+  font-size: 0.77rem;
+  color: var(--pine-mid);
+  letter-spacing: 0.08em;
 }
 
-/* =====================================================
-   미연시(비주얼 노벨) 스타일 캐릭터 스테이지 + 하단 대사 창
-   ===================================================== */
+/* 미연시(비주얼 노벨) 크리스마스 에디토리얼 액자 스테이지 */
 .vn-stage {
   position: relative;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid rgba(207, 169, 104, 0.52);
-  background:
-    radial-gradient(circle at 50% 24%, rgba(142, 50, 68, 0.36), transparent 60%),
-    linear-gradient(180deg, #2d1720 0%, #1c0f15 62%, #12090d 100%);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
-  margin-bottom: 1.25rem;
+  padding: 0.55rem;
+  border: 1px solid var(--rule-gold);
+  background: var(--paper-surface);
+  box-shadow: 0 14px 34px rgba(38, 22, 18, 0.12);
+  margin-bottom: 1.5rem;
+}
+
+.vn-stage::before {
+  content: '';
+  display: block;
 }
 
 .vn-scene-bar {
@@ -402,28 +482,32 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.65rem 1rem;
-  border-bottom: 1px solid rgba(207, 169, 104, 0.18);
-  background: rgba(15, 7, 11, 0.45);
+  padding: 0.62rem 1rem;
+  background: var(--pine-deep);
+  border-bottom: 1px solid rgba(200, 164, 100, 0.35);
   font-size: 0.78rem;
-  color: rgba(243, 223, 181, 0.86);
+  letter-spacing: 0.04em;
+  color: #f3e4c3;
 }
 
 .vn-char-link {
-  color: var(--gold-soft);
+  color: #f6e7c8;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .vn-sprite-area {
   position: relative;
-  min-height: 290px;
+  min-height: 295px;
   max-height: 410px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   padding: 1rem 1rem 0;
   overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(118, 32, 49, 0.34), transparent 62%),
+    linear-gradient(180deg, #1d3127 0%, #19241f 48%, #28131a 100%);
 }
 
 .vn-character-sprite {
@@ -439,81 +523,80 @@ input {
 
 .vn-sprite-fallback {
   width: 100%;
-  min-height: 245px;
+  min-height: 255px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1.6rem 1.2rem 1.8rem;
+  padding: 1.8rem 1.2rem;
   text-align: center;
-  color: var(--cream-paper);
+  color: #f6efe2;
 }
 
 .vn-fallback-emblem {
-  width: 68px;
-  height: 68px;
+  width: 66px;
+  height: 66px;
   border-radius: 50%;
-  border: 1px dashed rgba(207, 169, 104, 0.65);
-  background: rgba(250, 244, 231, 0.06);
+  border: 1px dashed rgba(200, 164, 100, 0.68);
+  background: rgba(251, 247, 239, 0.06);
   display: grid;
   place-items: center;
-  color: var(--gold-soft);
-  margin-bottom: 0.8rem;
+  color: #e6c78c;
+  margin-bottom: 0.85rem;
 }
 
 .vn-fallback-name {
   margin: 0 0 0.3rem;
-  font-family: var(--font-serif);
-  font-size: 1.22rem;
-  color: #f3dfb5;
+  font-family: var(--font-display);
+  font-size: 1.26rem;
+  color: #f6e7c8;
 }
 
 .vn-fallback-hint {
   margin: 0;
   font-size: 0.8rem;
-  color: rgba(250, 244, 231, 0.62);
+  color: rgba(246, 239, 226, 0.68);
 }
 
 /* 미연시 하단 대사 창 */
 .vn-dialogue-box {
   position: relative;
-  background: rgba(24, 12, 17, 0.94);
-  border-top: 1.5px solid var(--gold-antique);
-  padding: 1.05rem 1.15rem 1rem;
-  color: var(--cream-paper);
+  background: #1f1116;
+  border-top: 2px solid var(--gold-antique);
+  padding: 1.15rem 1.25rem 1.05rem;
+  color: #faf4e8;
 }
 
 .vn-nameplate-row {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  margin-bottom: 0.6rem;
+  gap: 0.6rem;
+  margin-bottom: 0.65rem;
   flex-wrap: wrap;
 }
 
 .vn-nameplate {
   display: inline-block;
-  padding: 0.18rem 0.78rem;
-  border-radius: 4px;
-  background: linear-gradient(180deg, var(--wine-main) 0%, var(--wine-deep) 100%);
-  border: 1px solid rgba(207, 169, 104, 0.58);
-  font-family: var(--font-serif);
+  padding: 0.16rem 0.82rem;
+  background: var(--wine-deep);
+  border: 1px solid rgba(200, 164, 100, 0.65);
+  font-family: var(--font-display);
   font-size: 0.98rem;
   font-weight: 700;
-  color: #f7e6c4;
+  color: #f8e9ca;
 }
 
 .vn-role-pill {
   font-size: 0.78rem;
-  color: rgba(243, 223, 181, 0.72);
+  color: rgba(243, 228, 195, 0.74);
 }
 
 .vn-dialogue-text {
-  min-height: 76px;
+  min-height: 78px;
   font-family: var(--font-serif);
-  font-size: 0.98rem;
-  line-height: 1.82;
-  color: var(--cream-paper);
+  font-size: 1rem;
+  line-height: 1.85;
+  color: #faf4e8;
   word-break: keep-all;
 }
 
@@ -523,7 +606,7 @@ input {
 }
 
 .vn-dialogue-text .bilingual-ko {
-  color: rgba(250, 244, 231, 0.88);
+  color: rgba(250, 244, 232, 0.9);
 }
 
 .vn-dialogue-controls {
@@ -531,14 +614,15 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 0.85rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid rgba(207, 169, 104, 0.2);
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(200, 164, 100, 0.24);
 }
 
 .vn-line-counter {
-  font-size: 0.78rem;
-  color: rgba(243, 223, 181, 0.7);
+  font-size: 0.77rem;
+  letter-spacing: 0.08em;
+  color: rgba(243, 228, 195, 0.74);
 }
 
 .vn-btn-group {
@@ -547,40 +631,39 @@ input {
 }
 
 .vn-nav-btn {
-  padding: 0.36rem 0.82rem;
-  border-radius: 999px;
-  border: 1px solid rgba(207, 169, 104, 0.45);
-  background: rgba(250, 244, 231, 0.08);
-  color: var(--cream-paper);
+  padding: 0.36rem 0.86rem;
+  border-radius: 2px;
+  border: 1px solid rgba(200, 164, 100, 0.45);
+  background: rgba(251, 247, 239, 0.06);
+  color: #faf4e8;
   font-size: 0.81rem;
   cursor: pointer;
 }
 
 .vn-nav-btn.is-primary {
-  background: rgba(180, 141, 72, 0.28);
+  background: var(--wine-main);
   border-color: var(--gold-soft);
-  color: #f7e6c4;
+  color: #fcf5e6;
   font-weight: 600;
 }
 
 .vn-nav-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.38;
   cursor: not-allowed;
 }
 
-/* Cream Letter Sheet */
+/* 선택적 첫 편지 카드 (있을 때만 노출) */
 .letter-sheet {
-  border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, #fcf8ef 0%, var(--cream-paper) 55%, #f3ead7 100%);
-  border: 1px solid var(--gold-antique);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
-  padding: 0.7rem;
+  border: 1px solid var(--rule-gold);
+  background: var(--paper-surface);
+  box-shadow: 0 10px 26px rgba(38, 22, 18, 0.08);
+  padding: 0.65rem;
+  margin-bottom: 1.5rem;
 }
 
 .letter-sheet-inner {
-  border: 1px solid rgba(180, 141, 72, 0.32);
-  border-radius: 12px;
-  padding: 1.35rem 1.25rem 1.7rem;
+  border: 1px solid rgba(157, 121, 59, 0.3);
+  padding: 1.5rem 1.4rem 1.8rem;
 }
 
 .letter-meta {
@@ -595,7 +678,7 @@ input {
 
 .letter-character-name {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--wine-deep);
@@ -610,8 +693,8 @@ input {
 .letter-divider {
   position: relative;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold-line), transparent);
-  margin: 1.25rem 0 1.4rem;
+  background: linear-gradient(90deg, transparent, var(--rule-gold), transparent);
+  margin: 1.35rem 0 1.5rem;
 }
 
 .divider-seal {
@@ -622,26 +705,26 @@ input {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--cream-paper);
-  border: 1px solid var(--gold-line);
+  background: var(--paper-surface);
+  border: 1px solid var(--rule-gold);
   color: var(--gold-antique);
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 0.8rem;
   display: grid;
   place-items: center;
 }
 
-/* 편지 본문 & 언어병기 스타일 */
+/* 장문 에디토리얼 문학 본문 & 언어병기 */
 .letter-body {
   font-family: var(--font-serif);
-  font-size: 1.02rem;
-  line-height: 1.95;
+  font-size: 1.03rem;
+  line-height: 2;
   color: var(--ink-primary);
   word-break: keep-all;
 }
 
 .letter-body p {
-  margin: 0 0 1.18rem;
+  margin: 0 0 1.25rem;
 }
 
 .letter-body p:last-child {
@@ -649,91 +732,93 @@ input {
 }
 
 .letter-body .bilingual-block {
-  margin: 1.15rem 0;
-  padding: 0.72rem 0.95rem;
-  border-left: 2.5px solid var(--wine-main);
-  background: rgba(114, 33, 50, 0.045);
-  border-radius: 0 8px 8px 0;
+  margin: 1.25rem 0;
+  padding: 0.8rem 1.05rem;
+  border-left: 3px solid var(--wine-deep);
+  background: var(--wine-tint);
 }
 
 .letter-body .bilingual-original {
   display: block;
   color: var(--wine-deep);
   font-weight: 700;
-  line-height: 1.75;
+  line-height: 1.78;
 }
 
 .letter-body .bilingual-ko {
   display: block;
-  margin-top: 0.22rem;
+  margin-top: 0.25rem;
   color: var(--ink-secondary);
   font-size: 0.96rem;
-  line-height: 1.78;
+  line-height: 1.8;
 }
 
 .letter-sign {
-  margin: 1.65rem 0 0;
+  margin: 1.8rem 0 0;
   text-align: right;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 0.98rem;
   font-weight: 700;
   color: var(--wine-deep);
 }
 
-/* Reply & User Note Section */
+/* =====================================================
+   유저노트 & 답장 작성 에디토리얼 카드
+   ===================================================== */
 .reply-section {
-  margin-top: 1.25rem;
+  margin-top: 0.5rem;
 }
 
 .reply-card,
-.sent-reply-card,
-.ai-reply-card {
-  border-radius: var(--radius-md);
-  background: var(--cream-paper);
-  border: 1px solid var(--gold-line);
-  padding: 1.35rem 1.25rem;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+.sent-reply-card {
+  border: 1px solid rgba(94, 23, 37, 0.22);
+  background: var(--paper-surface);
+  padding: 1.55rem 1.45rem;
+  box-shadow: 0 8px 22px rgba(45, 25, 20, 0.06);
 }
 
 .reply-card-head {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.45rem;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--rule-hairline);
   flex-wrap: wrap;
 }
 
 .reply-heading {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: 1.14rem;
+  font-family: var(--font-display);
+  font-size: 1.24rem;
   color: var(--wine-deep);
 }
 
 .reply-rule-badge {
   font-size: 0.74rem;
-  padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  background: rgba(180, 141, 72, 0.16);
-  color: #6f511f;
+  padding: 0.2rem 0.62rem;
+  border: 1px solid var(--rule-gold);
+  background: var(--paper-card);
+  color: #6b4e1e;
 }
 
 .reply-helper {
-  margin: 0 0 1.05rem;
-  font-size: 0.88rem;
+  margin: 0 0 1.15rem;
+  font-size: 0.89rem;
   color: var(--ink-secondary);
+  word-break: keep-all;
 }
 
 .form-block {
-  margin-bottom: 1.05rem;
+  margin-bottom: 1.15rem;
 }
 
 .user-note-block {
-  padding: 0.95rem;
-  border-radius: 10px;
-  background: rgba(180, 141, 72, 0.08);
-  border: 1px dashed rgba(180, 141, 72, 0.5);
+  padding: 1.05rem;
+  background: var(--pine-tint);
+  border: 1px solid rgba(30, 53, 43, 0.22);
+  border-left: 3px solid var(--pine-deep);
 }
 
 .field-head-row {
@@ -748,7 +833,11 @@ input {
 .field-label {
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--wine-deep);
+  color: var(--ink-primary);
+}
+
+.user-note-block .field-label {
+  color: var(--pine-deep);
 }
 
 .field-guide {
@@ -759,30 +848,31 @@ input {
 
 .reply-textarea {
   width: 100%;
-  min-height: 112px;
-  padding: 0.85rem 0.92rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(114, 33, 50, 0.28);
-  background: #fffdf8;
+  min-height: 116px;
+  padding: 0.88rem 0.95rem;
+  border-radius: 2px;
+  border: 1px solid rgba(94, 23, 37, 0.25);
+  background: #fffdf9;
   color: var(--ink-primary);
   font-size: 0.95rem;
-  line-height: 1.7;
+  line-height: 1.72;
   resize: vertical;
 }
 
 .user-note-textarea {
-  min-height: 130px;
+  min-height: 132px;
   font-size: 0.9rem;
+  border-color: rgba(30, 53, 43, 0.28);
 }
 
 .reply-textarea:focus {
   border-color: var(--wine-main);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(114, 33, 50, 0.14);
+  box-shadow: 0 0 0 3px rgba(118, 32, 49, 0.1);
 }
 
 .reply-textarea:disabled {
-  background: #f1eadb;
+  background: var(--paper-inset);
   color: var(--ink-muted);
 }
 
@@ -791,7 +881,7 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 0.75rem;
+  margin-top: 0.8rem;
 }
 
 .long-letter-hint {
@@ -800,7 +890,7 @@ input {
 }
 
 .char-counter {
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   color: var(--ink-muted);
 }
 
@@ -810,47 +900,48 @@ input {
 }
 
 .send-btn {
-  padding: 0.74rem 1.45rem;
-  border: none;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--wine-main) 0%, var(--wine-deep) 100%);
-  color: var(--cream-paper);
-  font-size: 0.93rem;
+  padding: 0.76rem 1.6rem;
+  border: 1px solid var(--wine-deep);
+  border-radius: 2px;
+  background: var(--wine-deep);
+  color: #fcf7ed;
+  font-size: 0.92rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(90, 24, 38, 0.3);
+  transition: background 0.15s ease, transform 0.15s ease;
 }
 
 .send-btn:hover:not(:disabled) {
+  background: var(--wine-main);
   transform: translateY(-1px);
 }
 
 .send-btn:disabled {
-  opacity: 0.58;
+  opacity: 0.56;
   cursor: not-allowed;
 }
 
 .privacy-notice {
-  margin: 0.9rem 0 0;
-  padding-top: 0.75rem;
-  border-top: 1px dashed rgba(180, 141, 72, 0.35);
+  margin: 0.95rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--rule-gold);
   font-size: 0.8rem;
-  line-height: 1.55;
+  line-height: 1.58;
   color: var(--ink-muted);
 }
 
 .status-box {
-  margin-top: 0.85rem;
-  padding: 0.78rem 0.95rem;
-  border-radius: var(--radius-sm);
+  margin-top: 0.9rem;
+  padding: 0.82rem 1rem;
   font-size: 0.86rem;
-  line-height: 1.55;
+  line-height: 1.58;
 }
 
 .status-box.is-loading {
-  background: rgba(180, 141, 72, 0.14);
-  border: 1px solid rgba(180, 141, 72, 0.45);
-  color: #5d4319;
+  background: var(--pine-tint);
+  border: 1px solid rgba(30, 53, 43, 0.35);
+  color: var(--pine-deep);
 }
 
 .status-box.is-error {
@@ -859,22 +950,24 @@ input {
   color: var(--danger-text);
 }
 
-/* Exchange Complete */
+/* 답장 도착 후 (에디토리얼 장문 서간지) */
 .exchange-area {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.2rem;
 }
 
 .sent-reply-card {
-  background: #f5eee0;
+  background: var(--paper-card);
+  border-left: 3px solid var(--gold-antique);
 }
 
 .card-kicker {
-  margin: 0 0 0.3rem;
-  font-size: 0.78rem;
+  margin: 0 0 0.32rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  color: var(--gold-antique);
+  letter-spacing: 0.14em;
+  color: var(--pine-mid);
 }
 
 .sent-reply-text {
@@ -887,69 +980,76 @@ input {
 .sent-note-badge {
   margin: 0.65rem 0 0;
   font-size: 0.78rem;
-  color: var(--forest-accent);
+  color: var(--pine-deep);
 }
 
 .ai-reply-card {
-  border-color: var(--wine-main);
-  background: linear-gradient(180deg, #fffdf8 0%, var(--cream-paper) 100%);
+  padding: 0.65rem;
+  border: 1px solid var(--wine-main);
+  background: var(--paper-surface);
+  box-shadow: 0 14px 34px rgba(45, 25, 20, 0.1);
+}
+
+.ai-reply-inner {
+  border: 1px solid var(--rule-gold);
+  padding: 1.65rem 1.55rem 1.75rem;
 }
 
 .ai-reply-head {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding-bottom: 0.85rem;
-  border-bottom: 1px solid rgba(180, 141, 72, 0.32);
+  margin-bottom: 1.35rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px double var(--rule-gold);
   flex-wrap: wrap;
 }
 
 .ai-reply-title {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: 1.24rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
   color: var(--wine-deep);
 }
 
 .ai-reply-meta-right {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 
 .ai-reply-length {
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   color: var(--ink-muted);
 }
 
 .ai-reply-badge {
   font-size: 0.74rem;
-  padding: 0.2rem 0.58rem;
-  border-radius: 999px;
-  background: rgba(180, 141, 72, 0.18);
+  padding: 0.18rem 0.58rem;
+  border: 1px solid var(--rule-gold);
+  background: var(--paper-card);
   color: #6b4e1e;
 }
 
 .exchange-end-note {
-  margin: 1.25rem 0 0;
-  padding-top: 0.85rem;
-  border-top: 1px dashed rgba(180, 141, 72, 0.38);
+  margin: 1.65rem 0 0;
+  padding-top: 0.95rem;
+  border-top: 1px dashed var(--rule-gold);
   font-size: 0.82rem;
   color: var(--ink-muted);
 }
 
 .exchange-actions {
-  margin-top: 1rem;
+  margin-top: 1.1rem;
 }
 
 .secondary-btn {
   width: 100%;
-  padding: 0.74rem 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--wine-main);
+  padding: 0.76rem 1rem;
+  border-radius: 2px;
+  border: 1px solid var(--wine-deep);
   background: transparent;
   color: var(--wine-deep);
   font-size: 0.9rem;
@@ -958,29 +1058,47 @@ input {
 }
 
 .secondary-btn:hover {
-  background: rgba(114, 33, 50, 0.08);
+  background: var(--wine-tint);
 }
 
+/* Footer */
 .site-footer {
-  margin-top: 2.2rem;
+  margin-top: 2.8rem;
   text-align: center;
+}
+
+.footer-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rule-gold), transparent);
+  margin-bottom: 1rem;
 }
 
 .footer-note {
   margin: 0;
   font-size: 0.78rem;
-  color: rgba(250, 244, 231, 0.56);
+  color: var(--ink-muted);
 }
 
-@media (max-width: 460px) {
-  .page-frame {
-    padding: 0.85rem 0.65rem 2rem;
+@media (max-width: 640px) {
+  .envelope-grid {
+    grid-template-columns: 1fr;
   }
-  .letter-sheet-inner {
-    padding: 1.05rem 0.95rem 1.4rem;
+  .page-frame {
+    padding: 1rem 0.85rem 2.4rem;
+  }
+  .masthead-bar {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
+  .reply-card,
+  .sent-reply-card {
+    padding: 1.25rem 1.05rem;
+  }
+  .ai-reply-inner {
+    padding: 1.25rem 1.05rem 1.4rem;
   }
   .vn-sprite-area {
-    min-height: 240px;
+    min-height: 245px;
   }
   .reply-form-footer {
     flex-direction: column;
