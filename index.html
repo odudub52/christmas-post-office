@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>크리스마스 우체국</title>
+    <meta
+      name="description"
+      content="겨울 우편함에 도착한 캐릭터들의 크리스마스 편지를 열어보고 짧은 답장을 나눠 보세요."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-frame">
+      <header class="site-header">
+        <div class="header-inner">
+          <div class="postmark-badge" aria-hidden="true">
+            <span class="postmark-ring" id="postmarkText">SEOUL · DEC 25</span>
+          </div>
+          <h1 class="site-title" id="eventTitle">크리스마스 우체국</h1>
+          <p class="site-subtitle" id="eventSubtitle">마음이 닿는 겨울의 우편함</p>
+          <div id="modeBanner" class="mode-banner" hidden>
+            테스트 모드 · 실제 AI 호출 없이 예시 답장으로 동작 중이에요
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content" id="mainContent">
+        <!-- 1. 우편함(봉투 목록) 화면 -->
+        <section id="mailboxView" class="mailbox-view" aria-labelledby="mailboxHeading">
+          <div class="mailbox-intro">
+            <h2 id="mailboxHeading" class="section-heading">도착한 크리스마스 편지</h2>
+            <p class="section-guide">
+              읽고 싶은 캐릭터의 봉투를 눌러 열어 보세요. 편지만 읽고 나가셔도 좋고, 답장을 한 통 보내실 수도 있어요.
+            </p>
+          </div>
+
+          <div id="envelopeList" class="envelope-grid" role="list">
+            <!-- JS가 characters-public.js 데이터를 바탕으로 봉투를 렌더링합니다 -->
+          </div>
+        </section>
+
+        <!-- 2. 편지 열람 & 답장 화면 -->
+        <section
+          id="letterView"
+          class="letter-view"
+          aria-labelledby="letterCharacterName"
+          hidden
+        >
+          <div class="letter-topbar">
+            <button type="button" id="backToMailboxBtn" class="back-btn">
+              <span aria-hidden="true">←</span>
+              <span>다른 봉투 보러 가기</span>
+            </button>
+            <span class="letter-stamp-tag" id="letterStampTag"></span>
+          </div>
+
+          <article class="letter-sheet">
+            <div class="letter-sheet-inner">
+              <!-- 일러스트 영역 (이미지가 없거나 로드 실패해도 깨지지 않는 폴백 표시) -->
+              <figure class="illustration-frame" id="illustrationFrame">
+                <img id="characterImage" class="character-image" alt="" hidden />
+                <div id="illustrationFallback" class="illustration-fallback" hidden>
+                  <div class="fallback-stamp-art" id="fallbackStampArt" aria-hidden="true"></div>
+                  <p class="fallback-caption" id="fallbackCaption">크리스마스 우체국 엽서</p>
+                </div>
+              </figure>
+
+              <!-- 캐릭터 정보 & 고정 첫 편지 -->
+              <header class="letter-meta">
+                <p class="letter-date" id="letterDate"></p>
+                <h2 class="letter-character-name" id="letterCharacterName"></h2>
+                <p class="letter-character-role" id="letterCharacterRole"></p>
+                <a
+                  id="characterExternalLink"
+                  class="character-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                ></a>
+              </header>
+
+              <div class="letter-divider" aria-hidden="true">
+                <span class="divider-seal" id="letterDividerSeal"></span>
+              </div>
+
+              <div id="firstLetterBody" class="letter-body"></div>
+
+              <p class="letter-sign" id="letterSign"></p>
+            </div>
+          </article>
+
+          <!-- 답장 영역 (1회 완결 구조) -->
+          <section class="reply-section" aria-labelledby="replyHeading">
+            <!-- 답장 작성 폼 -->
+            <div id="replyComposerCard" class="reply-card">
+              <div class="reply-card-head">
+                <h3 id="replyHeading" class="reply-heading">짧은 답장 보내기</h3>
+                <span class="reply-rule-badge">답장 1통 · 선택 사항</span>
+              </div>
+              <p class="reply-helper">
+                편지만 읽고 돌아가셔도 괜찮아요. 답장을 남기면 <strong id="replyTargetName"></strong>에게서 크리스마스 답장 한 통이 도착해요.
+              </p>
+
+              <form id="replyForm" novalidate>
+                <label for="replyTextarea" class="sr-only">답장 내용 입력</label>
+                <textarea
+                  id="replyTextarea"
+                  class="reply-textarea"
+                  rows="4"
+                  placeholder="전하고 싶은 안부나 올해의 작은 이야기를 적어 보세요..."
+                  aria-describedby="replyPrivacyNotice replyCounter"
+                ></textarea>
+
+                <div class="reply-form-footer">
+                  <span id="replyCounter" class="char-counter" aria-live="polite">0 / 300자</span>
+                  <button type="submit" id="sendReplyBtn" class="send-btn">
+                    답장 보내기
+                  </button>
+                </div>
+
+                <p id="replyPrivacyNotice" class="privacy-notice">
+                  답장을 만들기 위해 작성한 내용이 Google Gemini로 전송돼요. 제작자는 편지 내용을 저장하지 않으며, 새로고침하면 대화가 사라져요.
+                </p>
+
+                <div
+                  id="replyStatusBox"
+                  class="status-box"
+                  role="status"
+                  aria-live="polite"
+                  hidden
+                ></div>
+              </form>
+            </div>
+
+            <!-- 답장 완료 후 (유저 답장 1통 + AI 캐릭터 답장 1통) -->
+            <div id="exchangeCompleteArea" class="exchange-area" hidden>
+              <article class="sent-reply-card" aria-label="내가 보낸 답장">
+                <p class="card-kicker">내가 보낸 답장</p>
+                <p id="sentUserReplyText" class="sent-reply-text"></p>
+              </article>
+
+              <article class="ai-reply-card" aria-label="도착한 답장">
+                <div class="ai-reply-head">
+                  <div>
+                    <p class="card-kicker" id="aiReplyFromLabel"></p>
+                    <h3 class="ai-reply-title">답장이 도착했어요</h3>
+                  </div>
+                  <span id="aiReplyBadge" class="ai-reply-badge" hidden>예시 답장</span>
+                </div>
+                <div id="aiReplyBody" class="ai-reply-body"></div>
+                <p class="exchange-end-note">
+                  이 캐릭터와의 크리스마스 편지 왕복이 마무리되었어요. 새로고침하면 주고받은 답장은 저장되지 않고 사라져요.
+                </p>
+                <div class="exchange-actions">
+                  <button type="button" id="returnAfterReplyBtn" class="secondary-btn">
+                    다른 캐릭터 봉투 열어보기
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p class="footer-note">
+          크리스마스 우체국 · 주고받은 답장은 별도로 저장되지 않으며, 페이지를 닫거나 새로고침하면 사라집니다.
+        </p>
+      </footer>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./data/characters-public.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
