@@ -1,25 +1,34 @@
 :root {
-  /* 크리스마스 에디토리얼 팔레트: 아카이브 크림 종이 + 짙은 와인 + 전나무 숲록 + 빛바랜 금박 */
-  --paper-bg: #f3ece0;
-  --paper-surface: #fbf7ef;
-  --paper-card: #f7f1e5;
-  --paper-inset: #efe6d6;
-  --wine-deep: #5e1725;
-  --wine-main: #762031;
-  --wine-tint: rgba(118, 32, 49, 0.065);
-  --pine-deep: #1e352b;
-  --pine-mid: #2b493c;
-  --pine-tint: rgba(30, 53, 43, 0.075);
-  --gold-antique: #9d793b;
-  --gold-soft: #c8a464;
-  --rule-hairline: rgba(94, 23, 37, 0.16);
-  --rule-gold: rgba(157, 121, 59, 0.42);
-  --ink-primary: #221917;
-  --ink-secondary: #51423e;
-  --ink-muted: #786862;
-  --danger-bg: #fcedee;
-  --danger-border: #bf6468;
-  --danger-text: #7d1c24;
+  /* 에디토리얼 + 와비사비(侘寂) 팔레트:
+     표백되지 않은 한지·면지, 먹색, 말린 감·바랜 와인, 마른 솔잎, 낡은 황동(금니) */
+  --washi-bg: #ebe4d8;
+  --washi-sheet: #f4efe6;
+  --washi-warm: #e6ddd0;
+  --washi-deep: #dcd2c2;
+
+  --sumi-ink: #24201c;
+  --sumi-body: #3e3832;
+  --sumi-muted: #766d64;
+  --sumi-faint: rgba(36, 32, 28, 0.14);
+
+  --wine-aged: #6c2a28;
+  --wine-soft: #853d39;
+  --wine-wash: rgba(108, 42, 40, 0.055);
+
+  --moss-pine: #3c4b3f;
+  --moss-wash: rgba(60, 75, 63, 0.065);
+
+  --brass-aged: #9a8054;
+  --brass-line: rgba(154, 128, 84, 0.36);
+
+  --stage-charcoal: #1e1b18;
+  --stage-umber: #2a241f;
+  --stage-ink: #f0e9dc;
+
+  --danger-bg: #f6e7e6;
+  --danger-border: #ad615e;
+  --danger-text: #722422;
+
   --font-display: 'Noto Serif KR', 'Gowun Batang', Georgia, serif;
   --font-serif: 'Gowun Batang', 'Noto Serif KR', Georgia, serif;
   --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -33,20 +42,32 @@
 
 html {
   font-size: 16px;
-  background-color: var(--paper-bg);
-  color: var(--ink-primary);
+  background-color: var(--washi-bg);
+  color: var(--sumi-ink);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   font-family: var(--font-sans);
-  line-height: 1.72;
-  background:
-    linear-gradient(180deg, rgba(157, 121, 59, 0.07) 0%, transparent 240px),
-    var(--paper-bg);
-  color: var(--ink-primary);
+  font-weight: 400;
+  line-height: 1.75;
+  background-color: var(--washi-bg);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(154, 128, 84, 0.09), transparent 46%),
+    radial-gradient(circle at 88% 85%, rgba(108, 42, 40, 0.06), transparent 52%);
+  color: var(--sumi-ink);
   -webkit-font-smoothing: antialiased;
+}
+
+/* 은은한 한지·면지 섬유 질감 (움직임 없음) */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.28;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
 }
 
 button,
@@ -56,97 +77,109 @@ input {
 }
 
 :focus-visible {
-  outline: 2.5px solid var(--wine-main);
-  outline-offset: 2px;
-}
-
-/* 상단 크리스마스 와인·전나무 에디토리얼 리본 */
-.holiday-top-ribbon {
-  height: 6px;
-  background: linear-gradient(
-    90deg,
-    var(--pine-deep) 0%,
-    var(--pine-deep) 30%,
-    var(--gold-antique) 30%,
-    var(--gold-antique) 32%,
-    var(--wine-deep) 32%,
-    var(--wine-deep) 68%,
-    var(--gold-antique) 68%,
-    var(--gold-antique) 70%,
-    var(--pine-deep) 70%,
-    var(--pine-deep) 100%
-  );
+  outline: 2px solid var(--wine-aged);
+  outline-offset: 3px;
 }
 
 .page-frame {
-  width: min(820px, 100%);
+  position: relative;
+  z-index: 1;
+  width: min(860px, 100%);
   margin: 0 auto;
-  min-height: calc(100vh - 6px);
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 1.4rem 1.2rem 3rem;
+  padding: 2.2rem 1.5rem 3.5rem;
 }
 
 /* =====================================================
-   에디토리얼 마스트헤드 (잡지·특별호 제호 스타일)
+   와비사비 에디토리얼 마스트헤드 (여백과 먹선 중심)
    ===================================================== */
 .site-header {
-  margin-bottom: 2.1rem;
+  margin-bottom: 3rem;
 }
 
 .masthead-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.52rem 0;
-  border-top: 1.5px solid var(--ink-primary);
-  border-bottom: 1px solid var(--rule-hairline);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  color: var(--ink-secondary);
+  gap: 0.65rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--sumi-faint);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: var(--sumi-muted);
+  flex-wrap: wrap;
 }
 
 .masthead-postmark {
-  color: var(--wine-deep);
-  font-weight: 600;
+  color: var(--wine-aged);
+  font-weight: 500;
+}
+
+.masthead-dot {
+  opacity: 0.45;
 }
 
 .header-inner {
-  text-align: center;
-  padding: 1.85rem 0.75rem 1.6rem;
-  border-bottom: 2px double var(--rule-gold);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.5rem;
+  align-items: end;
+  padding: 2.4rem 0 2rem;
+  border-bottom: 1px solid var(--sumi-ink);
 }
 
-.editorial-botanical {
-  color: var(--pine-deep);
-  margin-bottom: 0.55rem;
+.header-season {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-serif);
+  font-size: 0.84rem;
+  letter-spacing: 0.18em;
+  color: var(--moss-pine);
 }
 
 .site-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 6vw, 2.85rem);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--wine-deep);
-  line-height: 1.2;
+  font-size: clamp(2.1rem, 6vw, 3.1rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--sumi-ink);
+  line-height: 1.18;
 }
 
 .site-subtitle {
-  margin: 0.55rem 0 0;
+  margin: 0.85rem 0 0;
   font-family: var(--font-serif);
   font-size: 0.98rem;
-  color: var(--ink-secondary);
+  color: var(--sumi-body);
+}
+
+.header-emblem {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.8rem;
+  color: var(--moss-pine);
+  opacity: 0.85;
+  padding-bottom: 0.15rem;
+}
+
+.vertical-colophon {
+  writing-mode: vertical-rl;
+  font-family: var(--font-serif);
+  font-size: 0.76rem;
+  letter-spacing: 0.28em;
+  color: var(--sumi-muted);
+  border-left: 1px solid var(--sumi-faint);
+  padding-left: 0.55rem;
 }
 
 .mode-banner {
   display: inline-block;
-  margin-top: 1rem;
-  padding: 0.34rem 0.9rem;
-  border: 1px solid var(--rule-gold);
-  background: var(--paper-surface);
-  color: var(--wine-deep);
+  margin-top: 1.15rem;
+  padding: 0.34rem 0.85rem;
+  border-left: 2px solid var(--brass-aged);
+  background: var(--washi-sheet);
+  color: var(--wine-aged);
   font-size: 0.79rem;
 }
 
@@ -155,21 +188,21 @@ input {
 }
 
 /* =====================================================
-   우편함 목차 (에디토리얼 봉투 스프레드)
+   우편함 목차 — 비대칭 여백 + 낡은 한지 봉투 리스트
    ===================================================== */
 .mailbox-intro {
-  text-align: center;
-  max-width: 560px;
-  margin: 0 auto 1.9rem;
+  display: grid;
+  grid-template-columns: minmax(210px, 0.85fr) 1.15fr;
+  gap: 1.5rem;
+  align-items: end;
+  margin-bottom: 2.2rem;
 }
 
 .editorial-kicker {
-  margin: 0 0 0.35rem;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  color: var(--pine-mid);
-  text-align: center;
+  margin: 0 0 0.4rem;
+  font-size: 0.73rem;
+  letter-spacing: 0.22em;
+  color: var(--moss-pine);
 }
 
 .editorial-kicker.left {
@@ -177,247 +210,240 @@ input {
 }
 
 .section-heading {
-  margin: 0 0 0.55rem;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.32rem, 3.8vw, 1.62rem);
-  font-weight: 700;
-  color: var(--ink-primary);
+  font-size: clamp(1.32rem, 3.6vw, 1.58rem);
+  font-weight: 500;
+  color: var(--sumi-ink);
+  line-height: 1.35;
 }
 
 .section-guide {
   margin: 0;
-  font-size: 0.9rem;
-  color: var(--ink-secondary);
+  font-size: 0.89rem;
+  color: var(--sumi-muted);
   word-break: keep-all;
 }
 
 .envelope-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem;
+  gap: 1.4rem;
 }
 
 .envelope-item.is-featured {
   grid-column: 1 / -1;
 }
 
+/* 그림자 없이 종이의 층위와 먹선·여백으로 만드는 와비사비 봉투 */
 .envelope-card {
   position: relative;
   width: 100%;
   height: 100%;
   text-align: left;
   padding: 0;
-  border: 1px solid rgba(94, 23, 37, 0.24);
-  border-radius: 4px;
-  background: var(--paper-surface);
-  color: var(--ink-primary);
+  border: 1px solid rgba(36, 32, 28, 0.16);
+  border-radius: 2px;
+  background: var(--washi-sheet);
+  color: var(--sumi-ink);
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 6px 18px rgba(45, 25, 20, 0.06);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.envelope-card::after {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 1px solid rgba(157, 121, 59, 0.24);
-  pointer-events: none;
+  transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
 }
 
 .envelope-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--wine-main);
-  box-shadow: 0 14px 28px rgba(45, 25, 20, 0.11);
+  transform: translateY(-2px);
+  border-color: var(--wine-aged);
+  background: #f8f4ec;
 }
 
 .envelope-item.is-featured .envelope-card {
-  border-color: var(--wine-main);
-  background: linear-gradient(180deg, #fcf9f2 0%, #f6eee0 100%);
+  border-color: rgba(108, 42, 40, 0.42);
+  background: linear-gradient(135deg, #f7f2e9 0%, #efe8db 100%);
 }
 
 .envelope-flap {
-  position: relative;
-  padding: 0.72rem 1.15rem;
-  border-bottom: 1px solid var(--rule-hairline);
-  background: linear-gradient(180deg, rgba(157, 121, 59, 0.08), transparent);
+  padding: 0.78rem 1.25rem;
+  border-bottom: 1px solid rgba(36, 32, 28, 0.1);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.6rem;
 }
 
 .postmark-mini {
   font-size: 0.72rem;
-  color: var(--ink-muted);
-  letter-spacing: 0.1em;
+  color: var(--sumi-muted);
+  letter-spacing: 0.12em;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .envelope-index {
   font-family: var(--font-display);
-  font-weight: 700;
-  color: var(--wine-deep);
-  margin-right: 0.15rem;
+  font-weight: 500;
+  color: var(--wine-aged);
 }
 
 .postmark-waves {
   width: 26px;
   height: 10px;
-  opacity: 0.55;
+  opacity: 0.42;
 }
 
+/* 손으로 찍어낸 듯 미세하게 기운 우표 */
 .stamp-box {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.22rem 0.5rem;
-  border: 1.5px dotted var(--wine-main);
-  background: #fffdf8;
-  font-size: 0.71rem;
-  color: var(--wine-deep);
+  padding: 0.22rem 0.52rem;
+  border: 1px dashed rgba(108, 42, 40, 0.5);
+  background: rgba(244, 239, 230, 0.75);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--wine-aged);
+  transform: rotate(-1.2deg);
 }
 
 .stamp-box.variant-snowflake {
-  border-color: var(--gold-antique);
-  color: #6f521f;
+  border-color: rgba(154, 128, 84, 0.65);
+  color: #745d37;
+  transform: rotate(1deg);
 }
 
 .stamp-box.variant-holly,
 .stamp-box.variant-pine {
-  border-color: var(--pine-deep);
-  color: var(--pine-deep);
+  border-color: rgba(60, 75, 63, 0.55);
+  color: var(--moss-pine);
+  transform: rotate(-0.8deg);
 }
 
 .stamp-icon {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   flex-shrink: 0;
 }
 
 .envelope-body {
-  padding: 1.25rem 1.25rem 1.3rem;
+  padding: 1.45rem 1.35rem 1.5rem;
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 1rem;
-  align-items: center;
+  gap: 1.25rem;
+  align-items: end;
   flex: 1;
 }
 
 .envelope-from-label {
-  margin: 0 0 0.22rem;
-  font-size: 0.73rem;
-  letter-spacing: 0.12em;
-  color: var(--pine-mid);
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: var(--sumi-muted);
 }
 
 .envelope-name {
-  margin: 0 0 0.28rem;
+  margin: 0 0 0.35rem;
   font-family: var(--font-display);
-  font-size: 1.34rem;
-  font-weight: 700;
-  color: var(--wine-deep);
+  font-size: 1.42rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--sumi-ink);
 }
 
 .envelope-item.is-featured .envelope-name {
-  font-size: 1.52rem;
+  font-size: 1.68rem;
 }
 
 .envelope-subname {
-  margin-left: 0.42rem;
+  margin-left: 0.48rem;
   font-family: var(--font-serif);
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 400;
-  color: var(--ink-muted);
+  color: var(--sumi-muted);
 }
 
 .envelope-role {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.55rem;
   font-size: 0.87rem;
-  color: var(--ink-primary);
+  color: var(--sumi-body);
 }
 
 .envelope-note {
   margin: 0;
   font-family: var(--font-serif);
   font-size: 0.84rem;
-  color: var(--ink-secondary);
+  color: var(--sumi-muted);
 }
 
 .envelope-right {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.7rem;
 }
 
+/* 손으로 눌러 찍은 불규칙한 와비사비 밀랍 봉인 */
 .wax-seal {
   width: 48px;
   height: 48px;
-  border-radius: 50%;
+  border-radius: 53% 47% 51% 49% / 48% 52% 49% 51%;
   display: grid;
   place-items: center;
   font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 700;
-  box-shadow: 0 4px 10px rgba(40, 18, 20, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+  font-size: 1.04rem;
+  font-weight: 500;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.22), 0 3px 8px rgba(36, 32, 28, 0.16);
 }
 
 .wax-seal.seal-wine {
-  background: radial-gradient(circle at 35% 30%, #983143, #641726 74%, #450d18 100%);
-  color: #f6e7c8;
-  border: 1.5px solid rgba(246, 231, 200, 0.38);
+  background: radial-gradient(circle at 34% 30%, #873d39, #642523 76%, #4d1b19 100%);
+  color: #efe4d2;
 }
 
 .wax-seal.seal-gold {
-  background: radial-gradient(circle at 35% 30%, #d4b16c, #9f7937 74%, #755621 100%);
-  color: #fff9ec;
-  border: 1.5px solid rgba(255, 249, 236, 0.4);
+  background: radial-gradient(circle at 34% 30%, #b59a6a, #8d7347 76%, #6e5834 100%);
+  color: #f7f1e6;
 }
 
 .wax-seal.seal-forest {
-  background: radial-gradient(circle at 35% 30%, #3d634f, #223d30 74%, #15281f 100%);
-  color: #f3e4c3;
-  border: 1.5px solid rgba(243, 228, 195, 0.35);
+  background: radial-gradient(circle at 34% 30%, #526456, #38473b 76%, #273329 100%);
+  color: #ede6d8;
 }
 
 .envelope-open-cta {
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--wine-deep);
-  border-bottom: 1px solid var(--wine-main);
-  padding-bottom: 1px;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--wine-aged);
+  border-bottom: 1px solid rgba(108, 42, 40, 0.45);
+  padding-bottom: 2px;
 }
 
 .replied-chip {
   display: inline-block;
-  margin-left: 0.45rem;
-  padding: 0.1rem 0.46rem;
+  margin-left: 0.5rem;
+  padding: 0.08rem 0.45rem;
   font-family: var(--font-sans);
   font-size: 0.7rem;
-  font-weight: 500;
-  background: var(--pine-tint);
-  border: 1px solid rgba(30, 53, 43, 0.25);
-  color: var(--pine-deep);
+  background: var(--moss-wash);
+  border: 1px solid rgba(60, 75, 63, 0.3);
+  color: var(--moss-pine);
   vertical-align: middle;
 }
 
 /* =====================================================
-   편지 / 미연시 열람 화면
+   봉투 열람 화면 (미연시 스테이지 + 유저노트 + 서간지)
    ===================================================== */
 .letter-view {
-  max-width: 680px;
+  max-width: 700px;
   margin: 0 auto;
-  animation: fadeSlideIn 0.26s ease;
+  animation: quietFade 0.3s ease;
 }
 
-@keyframes fadeSlideIn {
+@keyframes quietFade {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -430,51 +456,44 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--rule-hairline);
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--sumi-faint);
   flex-wrap: wrap;
 }
 
 .back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
-  padding: 0.46rem 0.9rem;
-  border-radius: 2px;
-  border: 1px solid rgba(94, 23, 37, 0.32);
-  background: var(--paper-surface);
-  color: var(--wine-deep);
-  font-size: 0.85rem;
-  font-weight: 500;
+  gap: 0.45rem;
+  padding: 0.42rem 0;
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: var(--sumi-ink);
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: color 0.18s ease, border-color 0.18s ease;
 }
 
 .back-btn:hover {
-  background: var(--wine-tint);
-  border-color: var(--wine-deep);
+  color: var(--wine-aged);
+  border-bottom-color: var(--wine-aged);
 }
 
 .letter-stamp-tag {
-  font-size: 0.77rem;
-  color: var(--pine-mid);
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--sumi-muted);
 }
 
-/* 미연시(비주얼 노벨) 크리스마스 에디토리얼 액자 스테이지 */
+/* 미연시(비주얼 노벨) 와비사비 먹빛 감상 무대 */
 .vn-stage {
-  position: relative;
-  padding: 0.55rem;
-  border: 1px solid var(--rule-gold);
-  background: var(--paper-surface);
-  box-shadow: 0 14px 34px rgba(38, 22, 18, 0.12);
-  margin-bottom: 1.5rem;
-}
-
-.vn-stage::before {
-  content: '';
-  display: block;
+  border: 1px solid rgba(36, 32, 28, 0.22);
+  background: var(--washi-sheet);
+  padding: 0.65rem;
+  margin-bottom: 2.2rem;
 }
 
 .vn-scene-bar {
@@ -482,131 +501,132 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.62rem 1rem;
-  background: var(--pine-deep);
-  border-bottom: 1px solid rgba(200, 164, 100, 0.35);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  color: #f3e4c3;
+  padding: 0.58rem 0.95rem;
+  background: #231f1b;
+  border-bottom: 1px solid rgba(154, 128, 84, 0.26);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  color: rgba(240, 233, 220, 0.76);
 }
 
 .vn-char-link {
-  color: #f6e7c8;
+  color: #dbc59b;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .vn-sprite-area {
   position: relative;
-  min-height: 295px;
-  max-height: 410px;
+  min-height: 310px;
+  max-height: 430px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 1rem 1rem 0;
+  padding: 1.1rem 1rem 0;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 24%, rgba(118, 32, 49, 0.34), transparent 62%),
-    linear-gradient(180deg, #1d3127 0%, #19241f 48%, #28131a 100%);
+    radial-gradient(circle at 50% 28%, rgba(154, 128, 84, 0.14), transparent 58%),
+    linear-gradient(180deg, var(--stage-umber) 0%, var(--stage-charcoal) 100%);
 }
 
 .vn-character-sprite {
   display: block;
   max-width: 100%;
-  max-height: 390px;
+  max-height: 405px;
   width: auto;
   height: auto;
   object-fit: contain;
   object-position: bottom center;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.42));
 }
 
 .vn-sprite-fallback {
   width: 100%;
-  min-height: 255px;
+  min-height: 265px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1.8rem 1.2rem;
+  padding: 2rem 1.25rem;
   text-align: center;
-  color: #f6efe2;
+  color: var(--stage-ink);
 }
 
 .vn-fallback-emblem {
-  width: 66px;
-  height: 66px;
-  border-radius: 50%;
-  border: 1px dashed rgba(200, 164, 100, 0.68);
-  background: rgba(251, 247, 239, 0.06);
+  width: 64px;
+  height: 64px;
+  border-radius: 52% 48% 50% 50% / 49% 51% 48% 52%;
+  border: 1px dashed rgba(185, 161, 115, 0.55);
   display: grid;
   place-items: center;
-  color: #e6c78c;
-  margin-bottom: 0.85rem;
+  color: #cbb282;
+  margin-bottom: 0.9rem;
 }
 
 .vn-fallback-name {
-  margin: 0 0 0.3rem;
+  margin: 0 0 0.35rem;
   font-family: var(--font-display);
-  font-size: 1.26rem;
-  color: #f6e7c8;
+  font-size: 1.24rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: #efe6d6;
 }
 
 .vn-fallback-hint {
   margin: 0;
-  font-size: 0.8rem;
-  color: rgba(246, 239, 226, 0.68);
+  font-size: 0.79rem;
+  color: rgba(240, 233, 220, 0.56);
 }
 
-/* 미연시 하단 대사 창 */
+/* 미연시 하단 대사 창 — 먹색 종이 위에 낡은 황동 한 줄 */
 .vn-dialogue-box {
-  position: relative;
-  background: #1f1116;
-  border-top: 2px solid var(--gold-antique);
-  padding: 1.15rem 1.25rem 1.05rem;
-  color: #faf4e8;
+  background: #191614;
+  border-top: 1px solid var(--brass-aged);
+  padding: 1.25rem 1.35rem 1.1rem;
+  color: var(--stage-ink);
 }
 
 .vn-nameplate-row {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.65rem;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin-bottom: 0.7rem;
   flex-wrap: wrap;
 }
 
 .vn-nameplate {
   display: inline-block;
-  padding: 0.16rem 0.82rem;
-  background: var(--wine-deep);
-  border: 1px solid rgba(200, 164, 100, 0.65);
+  padding: 0.14rem 0.75rem;
+  background: var(--wine-aged);
+  color: #f4ece0;
   font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 700;
-  color: #f8e9ca;
+  font-size: 0.96rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
 }
 
 .vn-role-pill {
-  font-size: 0.78rem;
-  color: rgba(243, 228, 195, 0.74);
+  font-size: 0.77rem;
+  letter-spacing: 0.04em;
+  color: rgba(240, 233, 220, 0.62);
 }
 
 .vn-dialogue-text {
-  min-height: 78px;
+  min-height: 82px;
   font-family: var(--font-serif);
-  font-size: 1rem;
-  line-height: 1.85;
-  color: #faf4e8;
+  font-size: 1.01rem;
+  line-height: 1.9;
+  color: #f3ede2;
   word-break: keep-all;
 }
 
 .vn-dialogue-text .bilingual-original {
-  color: #f5dfb0;
+  color: #e2caa0;
   font-weight: 700;
 }
 
 .vn-dialogue-text .bilingual-ko {
-  color: rgba(250, 244, 232, 0.9);
+  color: rgba(243, 237, 226, 0.88);
 }
 
 .vn-dialogue-controls {
@@ -614,56 +634,56 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 0.9rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid rgba(200, 164, 100, 0.24);
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(240, 233, 220, 0.12);
 }
 
 .vn-line-counter {
-  font-size: 0.77rem;
-  letter-spacing: 0.08em;
-  color: rgba(243, 228, 195, 0.74);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: rgba(240, 233, 220, 0.62);
 }
 
 .vn-btn-group {
   display: inline-flex;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .vn-nav-btn {
-  padding: 0.36rem 0.86rem;
-  border-radius: 2px;
-  border: 1px solid rgba(200, 164, 100, 0.45);
-  background: rgba(251, 247, 239, 0.06);
-  color: #faf4e8;
-  font-size: 0.81rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: 1px;
+  border: 1px solid rgba(240, 233, 220, 0.25);
+  background: transparent;
+  color: #efe8dc;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
   cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.vn-nav-btn:hover:not(:disabled) {
+  border-color: #d8be8e;
 }
 
 .vn-nav-btn.is-primary {
-  background: var(--wine-main);
-  border-color: var(--gold-soft);
-  color: #fcf5e6;
-  font-weight: 600;
+  background: rgba(108, 42, 40, 0.88);
+  border-color: rgba(216, 190, 142, 0.52);
+  color: #faf4ea;
 }
 
 .vn-nav-btn:disabled {
-  opacity: 0.38;
+  opacity: 0.34;
   cursor: not-allowed;
 }
 
-/* 선택적 첫 편지 카드 (있을 때만 노출) */
+/* 선택적 첫 편지 (있을 때만 표시) */
 .letter-sheet {
-  border: 1px solid var(--rule-gold);
-  background: var(--paper-surface);
-  box-shadow: 0 10px 26px rgba(38, 22, 18, 0.08);
-  padding: 0.65rem;
-  margin-bottom: 1.5rem;
-}
-
-.letter-sheet-inner {
-  border: 1px solid rgba(157, 121, 59, 0.3);
-  padding: 1.5rem 1.4rem 1.8rem;
+  border-top: 1px solid var(--sumi-ink);
+  border-bottom: 1px solid var(--sumi-ink);
+  background: var(--washi-sheet);
+  padding: 2rem 1.75rem;
+  margin-bottom: 2.2rem;
 }
 
 .letter-meta {
@@ -671,30 +691,31 @@ input {
 }
 
 .letter-date {
-  margin: 0 0 0.3rem;
-  font-size: 0.82rem;
-  color: var(--ink-muted);
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--sumi-muted);
 }
 
 .letter-character-name {
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--wine-deep);
+  font-weight: 500;
+  color: var(--sumi-ink);
 }
 
 .letter-character-role {
-  margin: 0.22rem 0 0;
-  font-size: 0.88rem;
-  color: var(--ink-secondary);
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
+  color: var(--sumi-muted);
 }
 
 .letter-divider {
   position: relative;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--rule-gold), transparent);
-  margin: 1.35rem 0 1.5rem;
+  background: var(--sumi-faint);
+  margin: 1.6rem 0 1.7rem;
 }
 
 .divider-seal {
@@ -705,26 +726,28 @@ input {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--paper-surface);
-  border: 1px solid var(--rule-gold);
-  color: var(--gold-antique);
+  background: var(--washi-sheet);
+  border: 1px solid var(--brass-line);
+  color: var(--brass-aged);
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   display: grid;
   place-items: center;
 }
 
-/* 장문 에디토리얼 문학 본문 & 언어병기 */
+/* 장문 문학 본문 & 언어병기 스타일 */
 .letter-body {
+  max-width: 62ch;
+  margin: 0 auto;
   font-family: var(--font-serif);
   font-size: 1.03rem;
-  line-height: 2;
-  color: var(--ink-primary);
+  line-height: 2.08;
+  color: var(--sumi-ink);
   word-break: keep-all;
 }
 
 .letter-body p {
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.38rem;
 }
 
 .letter-body p:last-child {
@@ -732,49 +755,43 @@ input {
 }
 
 .letter-body .bilingual-block {
-  margin: 1.25rem 0;
-  padding: 0.8rem 1.05rem;
-  border-left: 3px solid var(--wine-deep);
-  background: var(--wine-tint);
+  margin: 1.45rem 0;
+  padding: 0.82rem 1.15rem;
+  border-left: 2px solid var(--wine-aged);
+  background: var(--wine-wash);
 }
 
 .letter-body .bilingual-original {
   display: block;
-  color: var(--wine-deep);
+  color: var(--wine-aged);
   font-weight: 700;
-  line-height: 1.78;
+  line-height: 1.82;
 }
 
 .letter-body .bilingual-ko {
   display: block;
-  margin-top: 0.25rem;
-  color: var(--ink-secondary);
+  margin-top: 0.28rem;
+  color: var(--sumi-body);
   font-size: 0.96rem;
-  line-height: 1.8;
+  line-height: 1.85;
 }
 
 .letter-sign {
-  margin: 1.8rem 0 0;
+  margin: 2rem 0 0;
   text-align: right;
   font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 700;
-  color: var(--wine-deep);
+  font-size: 0.96rem;
+  color: var(--wine-aged);
 }
 
 /* =====================================================
-   유저노트 & 답장 작성 에디토리얼 카드
+   유저노트 & 답장 작성 — 한지 메모와 먹선 서식
    ===================================================== */
-.reply-section {
-  margin-top: 0.5rem;
-}
-
-.reply-card,
-.sent-reply-card {
-  border: 1px solid rgba(94, 23, 37, 0.22);
-  background: var(--paper-surface);
-  padding: 1.55rem 1.45rem;
-  box-shadow: 0 8px 22px rgba(45, 25, 20, 0.06);
+.reply-card {
+  border-top: 1px solid var(--sumi-ink);
+  border-bottom: 1px solid var(--sumi-faint);
+  background: var(--washi-sheet);
+  padding: 2rem 1.75rem 1.9rem;
 }
 
 .reply-card-head {
@@ -782,43 +799,42 @@ input {
   align-items: flex-end;
   justify-content: space-between;
   gap: 0.75rem;
-  padding-bottom: 0.85rem;
-  margin-bottom: 0.9rem;
-  border-bottom: 1px solid var(--rule-hairline);
+  padding-bottom: 1rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid var(--sumi-faint);
   flex-wrap: wrap;
 }
 
 .reply-heading {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.24rem;
-  color: var(--wine-deep);
+  font-size: 1.28rem;
+  font-weight: 500;
+  color: var(--sumi-ink);
 }
 
 .reply-rule-badge {
   font-size: 0.74rem;
-  padding: 0.2rem 0.62rem;
-  border: 1px solid var(--rule-gold);
-  background: var(--paper-card);
-  color: #6b4e1e;
+  letter-spacing: 0.08em;
+  color: var(--sumi-muted);
 }
 
 .reply-helper {
-  margin: 0 0 1.15rem;
-  font-size: 0.89rem;
-  color: var(--ink-secondary);
+  margin: 0 0 1.45rem;
+  font-size: 0.9rem;
+  color: var(--sumi-body);
   word-break: keep-all;
 }
 
 .form-block {
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.5rem;
 }
 
+/* 끼워 넣은 낡은 메모지 느낌의 유저노트 영역 */
 .user-note-block {
-  padding: 1.05rem;
-  background: var(--pine-tint);
-  border: 1px solid rgba(30, 53, 43, 0.22);
-  border-left: 3px solid var(--pine-deep);
+  padding: 1.15rem 1.2rem;
+  background: var(--washi-warm);
+  border-left: 2px solid var(--moss-pine);
 }
 
 .field-head-row {
@@ -826,72 +842,75 @@ input {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.35rem;
   flex-wrap: wrap;
 }
 
 .field-label {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--ink-primary);
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--sumi-ink);
 }
 
 .user-note-block .field-label {
-  color: var(--pine-deep);
+  color: var(--moss-pine);
 }
 
 .field-guide {
-  margin: 0 0 0.55rem;
+  margin: 0 0 0.65rem;
   font-size: 0.82rem;
-  color: var(--ink-secondary);
+  color: var(--sumi-body);
 }
 
 .reply-textarea {
   width: 100%;
-  min-height: 116px;
-  padding: 0.88rem 0.95rem;
-  border-radius: 2px;
-  border: 1px solid rgba(94, 23, 37, 0.25);
-  background: #fffdf9;
-  color: var(--ink-primary);
-  font-size: 0.95rem;
-  line-height: 1.72;
+  min-height: 120px;
+  padding: 0.92rem 1rem;
+  border-radius: 1px;
+  border: 1px solid rgba(36, 32, 28, 0.2);
+  background: #faf7f1;
+  color: var(--sumi-ink);
+  font-size: 0.94rem;
+  line-height: 1.76;
   resize: vertical;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .user-note-textarea {
-  min-height: 132px;
+  min-height: 140px;
   font-size: 0.9rem;
-  border-color: rgba(30, 53, 43, 0.28);
+  border-color: rgba(60, 75, 63, 0.26);
 }
 
 .reply-textarea:focus {
-  border-color: var(--wine-main);
+  border-color: var(--wine-aged);
+  background: #fdfbf7;
   outline: none;
-  box-shadow: 0 0 0 3px rgba(118, 32, 49, 0.1);
 }
 
 .reply-textarea:disabled {
-  background: var(--paper-inset);
-  color: var(--ink-muted);
+  background: var(--washi-deep);
+  color: var(--sumi-muted);
 }
 
 .reply-form-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 0.8rem;
+  gap: 1rem;
+  margin-top: 0.9rem;
 }
 
 .long-letter-hint {
-  font-size: 0.8rem;
-  color: var(--ink-muted);
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  color: var(--sumi-muted);
 }
 
 .char-counter {
-  font-size: 0.79rem;
-  color: var(--ink-muted);
+  font-size: 0.78rem;
+  color: var(--sumi-muted);
 }
 
 .char-counter.over-limit {
@@ -900,205 +919,211 @@ input {
 }
 
 .send-btn {
-  padding: 0.76rem 1.6rem;
-  border: 1px solid var(--wine-deep);
-  border-radius: 2px;
-  background: var(--wine-deep);
-  color: #fcf7ed;
-  font-size: 0.92rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  padding: 0.78rem 1.8rem;
+  border: 1px solid var(--wine-aged);
+  border-radius: 1px;
+  background: var(--wine-aged);
+  color: #f6efe4;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease;
 }
 
 .send-btn:hover:not(:disabled) {
-  background: var(--wine-main);
-  transform: translateY(-1px);
+  background: var(--wine-soft);
 }
 
 .send-btn:disabled {
-  opacity: 0.56;
+  opacity: 0.52;
   cursor: not-allowed;
 }
 
 .privacy-notice {
-  margin: 0.95rem 0 0;
-  padding-top: 0.8rem;
-  border-top: 1px dashed var(--rule-gold);
-  font-size: 0.8rem;
-  line-height: 1.58;
-  color: var(--ink-muted);
+  margin: 1.15rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--sumi-faint);
+  font-size: 0.79rem;
+  line-height: 1.62;
+  color: var(--sumi-muted);
 }
 
 .status-box {
-  margin-top: 0.9rem;
-  padding: 0.82rem 1rem;
+  margin-top: 1rem;
+  padding: 0.88rem 1rem;
   font-size: 0.86rem;
-  line-height: 1.58;
+  line-height: 1.6;
 }
 
 .status-box.is-loading {
-  background: var(--pine-tint);
-  border: 1px solid rgba(30, 53, 43, 0.35);
-  color: var(--pine-deep);
+  background: var(--moss-wash);
+  border-left: 2px solid var(--moss-pine);
+  color: var(--moss-pine);
 }
 
 .status-box.is-error {
   background: var(--danger-bg);
-  border: 1px solid var(--danger-border);
+  border-left: 2px solid var(--danger-border);
   color: var(--danger-text);
 }
 
-/* 답장 도착 후 (에디토리얼 장문 서간지) */
+/* =====================================================
+   답장 완료 후 — 고요한 문학 서간지 레이아웃
+   ===================================================== */
 .exchange-area {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 1.6rem;
 }
 
 .sent-reply-card {
-  background: var(--paper-card);
-  border-left: 3px solid var(--gold-antique);
+  padding: 1.35rem 1.45rem;
+  background: var(--washi-warm);
+  border-left: 2px solid var(--brass-aged);
 }
 
 .card-kicker {
-  margin: 0 0 0.32rem;
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: var(--pine-mid);
+  margin: 0 0 0.35rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  color: var(--moss-pine);
 }
 
 .sent-reply-text {
   margin: 0;
   white-space: pre-wrap;
+  font-family: var(--font-serif);
   font-size: 0.95rem;
-  color: var(--ink-secondary);
+  color: var(--sumi-body);
 }
 
 .sent-note-badge {
-  margin: 0.65rem 0 0;
+  margin: 0.75rem 0 0;
   font-size: 0.78rem;
-  color: var(--pine-deep);
+  color: var(--moss-pine);
 }
 
 .ai-reply-card {
-  padding: 0.65rem;
-  border: 1px solid var(--wine-main);
-  background: var(--paper-surface);
-  box-shadow: 0 14px 34px rgba(45, 25, 20, 0.1);
+  border-top: 1.5px solid var(--sumi-ink);
+  border-bottom: 1.5px solid var(--sumi-ink);
+  background: var(--washi-sheet);
+  padding: 2.35rem 2rem 2.2rem;
 }
 
 .ai-reply-inner {
-  border: 1px solid var(--rule-gold);
-  padding: 1.65rem 1.55rem 1.75rem;
+  max-width: 62ch;
+  margin: 0 auto;
 }
 
 .ai-reply-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1.35rem;
-  padding-bottom: 1rem;
-  border-bottom: 2px double var(--rule-gold);
+  gap: 0.8rem;
+  margin-bottom: 1.85rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--sumi-faint);
   flex-wrap: wrap;
 }
 
 .ai-reply-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  color: var(--wine-deep);
+  font-size: 1.42rem;
+  font-weight: 500;
+  color: var(--wine-aged);
 }
 
 .ai-reply-meta-right {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   flex-wrap: wrap;
 }
 
 .ai-reply-length {
   font-size: 0.76rem;
-  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+  color: var(--sumi-muted);
 }
 
 .ai-reply-badge {
-  font-size: 0.74rem;
-  padding: 0.18rem 0.58rem;
-  border: 1px solid var(--rule-gold);
-  background: var(--paper-card);
-  color: #6b4e1e;
+  font-size: 0.73rem;
+  padding: 0.16rem 0.55rem;
+  border: 1px solid var(--brass-line);
+  color: #745d37;
 }
 
 .exchange-end-note {
-  margin: 1.65rem 0 0;
-  padding-top: 0.95rem;
-  border-top: 1px dashed var(--rule-gold);
-  font-size: 0.82rem;
-  color: var(--ink-muted);
+  margin: 2.2rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--sumi-faint);
+  font-size: 0.81rem;
+  color: var(--sumi-muted);
 }
 
 .exchange-actions {
-  margin-top: 1.1rem;
+  margin-top: 1.25rem;
 }
 
 .secondary-btn {
   width: 100%;
-  padding: 0.76rem 1rem;
-  border-radius: 2px;
-  border: 1px solid var(--wine-deep);
+  padding: 0.8rem 1rem;
+  border-radius: 1px;
+  border: 1px solid var(--sumi-ink);
   background: transparent;
-  color: var(--wine-deep);
-  font-size: 0.9rem;
-  font-weight: 600;
+  color: var(--sumi-ink);
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
   cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .secondary-btn:hover {
-  background: var(--wine-tint);
+  background: var(--sumi-ink);
+  color: var(--washi-sheet);
 }
 
 /* Footer */
 .site-footer {
-  margin-top: 2.8rem;
+  margin-top: 3.4rem;
   text-align: center;
 }
 
 .footer-rule {
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--rule-gold), transparent);
-  margin-bottom: 1rem;
+  background: var(--sumi-faint);
+  margin-bottom: 1.15rem;
 }
 
 .footer-note {
   margin: 0;
-  font-size: 0.78rem;
-  color: var(--ink-muted);
+  font-size: 0.77rem;
+  color: var(--sumi-muted);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
+  .page-frame {
+    padding: 1.35rem 1rem 2.6rem;
+  }
+  .header-inner {
+    grid-template-columns: 1fr;
+    padding: 1.7rem 0 1.4rem;
+  }
+  .header-emblem {
+    display: none;
+  }
+  .mailbox-intro,
   .envelope-grid {
     grid-template-columns: 1fr;
   }
-  .page-frame {
-    padding: 1rem 0.85rem 2.4rem;
-  }
-  .masthead-bar {
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-  }
   .reply-card,
-  .sent-reply-card {
-    padding: 1.25rem 1.05rem;
-  }
-  .ai-reply-inner {
-    padding: 1.25rem 1.05rem 1.4rem;
+  .ai-reply-card {
+    padding: 1.5rem 1.15rem;
   }
   .vn-sprite-area {
-    min-height: 245px;
+    min-height: 250px;
   }
   .reply-form-footer {
     flex-direction: column;
