@@ -10,9 +10,12 @@
   const REQUEST_TIMEOUT_MS = Number(CONFIG.REQUEST_TIMEOUT_MS) || 280000;
 
   /**
-   * 탭 메모리 전용 상태 (localStorage / sessionStorage / 쿠키 / 분석도구 일절 미사용)
-   * 새로고침하면 유저 이름·호칭·유저노트·카톡 대화·편지 답장이 완전히 사라집니다.
+   * 사용자 기기 브라우저 로컬 캐시(localStorage) 전용 저장 키
+   * - 서버 DB나 제작자에게는 대화·편지 내용이 전혀 저장되지 않으며,
+   *   오직 방문자 본인의 브라우저 캐시에만 저장되어 본인만 계속 열람할 수 있습니다.
    */
+  const CACHE_KEY = 'christmas_post_office_user_cache_v1';
+
   const state = {
     activeCharacterId: null,
     vnLineIndex: 0,
@@ -20,13 +23,72 @@
     isChatSending: false,
     userName: '',
     userCallName: '',
-    completedExchanges: Object.create(null),
+    // 캐릭터별 받은 편지 목록(여러 장 누적): { [charId]: [{ id, userReply, usedNoteLength, aiReply, isSample, createdAt }] }
+    receivedLetters: Object.create(null),
     drafts: Object.create(null),
     userNotes: Object.create(null),
     chatThreads: Object.create(null), // { [charId]: [{ role, sender, text, time }] }
     pendingRequestIds: Object.create(null),
     pendingChatRequestIds: Object.create(null),
   };
+
+  function loadUserCache() {
+    try {
+      const raw = window.localStorage.getItem(CACHE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return;
+
+      if (typeof parsed.userName === 'string') state.userName = parsed.userName;
+      if (typeof parsed.userCallName === 'string') state.userCallName = parsed.userCallName;
+      if (parsed.userNotes && typeof parsed.userNotes === 'object') {
+        Object.assign(state.userNotes, parsed.userNotes);
+      }
+      if (parsed.drafts && typeof parsed.drafts === 'object') {
+        Object.assign(state.drafts, parsed.drafts);
+      }
+      if (parsed.chatThreads && typeof parsed.chatThreads === 'object') {
+        Object.assign(state.chatThreads, parsed.chatThreads);
+      }
+      if (parsed.receivedLetters && typeof parsed.receivedLetters === 'object') {
+        Object.assign(state.receivedLetters, parsed.receivedLetters);
+      }
+    } catch {
+      // 브라우저 개인정보 보호 모드 등으로 캐시 접근이 불가하면 메모리 모드로 계속 동작
+    }
+  }
+
+  function saveUserCache() {
+    try {
+      const snapshot = {
+        userName: state.userName,
+        userCallName: state.userCallName,
+        userNotes: state.userNotes,
+        drafts: state.drafts,
+        chatThreads: state.chatThreads,
+        receivedLetters: state.receivedLetters,
+      };
+      window.localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot));
+    } catch {
+      // 저장 공간 초과 등 오류 시 앱이 멈추지 않도록 무시
+    }
+  }
+
+  function clearUserCache() {
+    try {
+      window.localStorage.removeItem(CACHE_KEY);
+    } catch {
+      // ignore
+    }
+    state.userName = '';
+    state.userCallName = '';
+    state.receivedLetters = Object.create(null);
+    state.drafts = Object.create(null);
+    state.userNotes = Object.create(null);
+    state.chatThreads = Object.create(null);
+    state.pendingRequestIds = Object.create(null);
+    state.pendingChatRequestIds = Object.create(null);
+  }
 
   const el = {
     eventTitle: document.getElementById('eventTitle'),
@@ -49,7 +111,6 @@
     vnLineCounter: document.getElementById('vnLineCounter'),
     vnPrevLineBtn: document.getElementById('vnPrevLineBtn'),
     vnNextLineBtn: document.getElementById('vnNextLineBtn'),
-    // 카톡 형식 채팅 요소
     chatTargetName: document.getElementById('chatTargetName'),
     chatThread: document.getElementById('chatThread'),
     chatForm: document.getElementById('chatForm'),
@@ -57,7 +118,6 @@
     chatMessageInput: document.getElementById('chatMessageInput'),
     chatSendBtn: document.getElementById('chatSendBtn'),
     chatStatusBox: document.getElementById('chatStatusBox'),
-    // 첫 편지 & 답장 요소
     firstLetterSheet: document.getElementById('firstLetterSheet'),
     letterDate: document.getElementById('letterDate'),
     letterCharacterName: document.getElementById('letterCharacterName'),
@@ -76,14 +136,12 @@
     replyCounter: document.getElementById('replyCounter'),
     sendReplyBtn: document.getElementById('sendReplyBtn'),
     replyStatusBox: document.getElementById('replyStatusBox'),
-    exchangeCompleteArea: document.getElementById('exchangeCompleteArea'),
-    sentUserReplyText: document.getElementById('sentUserReplyText'),
-    sentUserNoteBadge: document.getElementById('sentUserNoteBadge'),
-    aiReplyFromLabel: document.getElementById('aiReplyFromLabel'),
-    aiReplyLengthTag: document.getElementById('aiReplyLengthTag'),
-    aiReplyBadge: document.getElementById('aiReplyBadge'),
-    aiReplyBody: document.getElementById('aiReplyBody'),
+    receivedLettersSection: document.getElementById('receivedLettersSection'),
+    receivedArchiveCharName: document.getElementById('receivedArchiveCharName'),
+    receivedLettersCount: document.getElementById('receivedLettersCount'),
+    receivedLettersList: document.getElementById('receivedLettersList'),
     returnAfterReplyBtn: document.getElementById('returnAfterReplyBtn'),
+    clearLocalCacheBtn: document.getElementById('clearLocalCacheBtn'),
   };
 
   function generateRequestId() {
@@ -108,6 +166,18 @@
     const period = h < 12 ? '오전' : '오후';
     const hour12 = h % 12 || 12;
     return `${period} ${hour12}:${m}`;
+  }
+
+  function formatLetterDateTime(isoStr) {
+    const d = isoStr ? new Date(isoStr) : new Date();
+    if (Number.isNaN(d.getTime())) return '';
+    const month = d.getMonth() + 1;
+    const day = d.getDate();
+    const h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const period = h < 12 ? '오전' : '오후';
+    const hour12 = h % 12 || 12;
+    return `${month}월 ${day}일 ${period} ${hour12}:${m}`;
   }
 
   function createStampSvg(variant, size) {
@@ -248,6 +318,7 @@
     if (el.letterUserNameInput && el.letterUserNameInput.value !== value) {
       el.letterUserNameInput.value = value;
     }
+    saveUserCache();
   }
 
   function renderMailbox() {
@@ -311,10 +382,13 @@
         nameHeading.appendChild(sub);
       }
 
-      if (state.completedExchanges[char.id]) {
+      const letterCount = Array.isArray(state.receivedLetters[char.id])
+        ? state.receivedLetters[char.id].length
+        : 0;
+      if (letterCount > 0) {
         const doneChip = document.createElement('span');
         doneChip.className = 'replied-chip';
-        doneChip.textContent = '답장 완료';
+        doneChip.textContent = `받은 편지 ${letterCount}통`;
         nameHeading.appendChild(doneChip);
       }
 
@@ -408,7 +482,7 @@
     if (messages.length === 0) {
       const guide = document.createElement('p');
       guide.className = 'chat-empty-guide';
-      guide.textContent = `${char.name}에게 짧은 인사를 보내면 카톡처럼 답장이 와요.`;
+      guide.textContent = `${char.name}에게 짧은 인사를 보내면 카톡처럼 답장이 와요. (사용자 캐시에 저장돼요)`;
       el.chatThread.appendChild(guide);
       return;
     }
@@ -447,29 +521,98 @@
     el.chatThread.scrollTop = el.chatThread.scrollHeight;
   }
 
-  function renderReplyArea(char) {
-    const completed = state.completedExchanges[char.id];
+  function renderReceivedLetters(char) {
+    const letters = Array.isArray(state.receivedLetters[char.id])
+      ? state.receivedLetters[char.id]
+      : [];
 
-    if (completed) {
-      el.replyComposerCard.hidden = true;
-      el.exchangeCompleteArea.hidden = false;
-      el.sentUserReplyText.textContent = completed.userReply;
-      if (completed.usedNoteLength > 0) {
-        el.sentUserNoteBadge.hidden = false;
-        el.sentUserNoteBadge.textContent = `유저노트(장기기억 ${completed.usedNoteLength.toLocaleString('ko-KR')}자)를 함께 전달했어요.`;
-      } else {
-        el.sentUserNoteBadge.hidden = true;
-      }
-
-      el.aiReplyFromLabel.textContent = `${char.name}에게서 도착한 답장`;
-      el.aiReplyLengthTag.textContent = `약 ${completed.aiReply.length.toLocaleString('ko-KR')}자`;
-      el.aiReplyBadge.hidden = !completed.isSample;
-      renderRichLetterInto(el.aiReplyBody, completed.aiReply);
+    if (letters.length === 0) {
+      el.receivedLettersSection.hidden = true;
+      el.receivedLettersList.textContent = '';
       return;
     }
 
+    el.receivedLettersSection.hidden = false;
+    el.receivedArchiveCharName.textContent = char.name;
+    el.receivedLettersCount.textContent = `총 ${letters.length}통`;
+    el.receivedLettersList.textContent = '';
+
+    // 최신 받은 편지가 맨 위에 보이도록 표시 (제N통 번호는 받은 순서대로)
+    letters.forEach((item, idx) => {
+      const number = letters.length - idx;
+      const entry = document.createElement('div');
+      entry.className = 'letter-exchange-entry';
+
+      const sentCard = document.createElement('article');
+      sentCard.className = 'sent-reply-card';
+      const sentKicker = document.createElement('p');
+      sentKicker.className = 'card-kicker';
+      sentKicker.textContent = `내가 보낸 답장 · 제${number}통`;
+      const sentText = document.createElement('p');
+      sentText.className = 'sent-reply-text';
+      sentText.textContent = item.userReply;
+      sentCard.appendChild(sentKicker);
+      sentCard.appendChild(sentText);
+
+      if (item.usedNoteLength > 0) {
+        const noteBadge = document.createElement('p');
+        noteBadge.className = 'sent-note-badge';
+        noteBadge.textContent = `유저노트(장기기억 ${item.usedNoteLength.toLocaleString('ko-KR')}자)를 함께 전달했어요.`;
+        sentCard.appendChild(noteBadge);
+      }
+
+      const aiCard = document.createElement('article');
+      aiCard.className = 'ai-reply-card';
+      const inner = document.createElement('div');
+      inner.className = 'ai-reply-inner';
+
+      const head = document.createElement('div');
+      head.className = 'ai-reply-head';
+
+      const headLeft = document.createElement('div');
+      const fromP = document.createElement('p');
+      fromP.className = 'card-kicker';
+      fromP.textContent = `${char.name}에게서 도착한 제${number}통`;
+      const titleH = document.createElement('h4');
+      titleH.className = 'ai-reply-title';
+      titleH.textContent = formatLetterDateTime(item.createdAt) || '크리스마스 편지가 도착했어요';
+      headLeft.appendChild(fromP);
+      headLeft.appendChild(titleH);
+
+      const headRight = document.createElement('div');
+      headRight.className = 'ai-reply-meta-right';
+      const lenSpan = document.createElement('span');
+      lenSpan.className = 'ai-reply-length';
+      lenSpan.textContent = `약 ${String(item.aiReply || '').length.toLocaleString('ko-KR')}자`;
+      headRight.appendChild(lenSpan);
+
+      if (item.isSample) {
+        const badge = document.createElement('span');
+        badge.className = 'ai-reply-badge';
+        badge.textContent = '테스트 모드 예시 답장';
+        headRight.appendChild(badge);
+      }
+
+      head.appendChild(headLeft);
+      head.appendChild(headRight);
+
+      const bodyDiv = document.createElement('div');
+      bodyDiv.className = 'ai-reply-body letter-body';
+      renderRichLetterInto(bodyDiv, item.aiReply);
+
+      inner.appendChild(head);
+      inner.appendChild(bodyDiv);
+      aiCard.appendChild(inner);
+
+      entry.appendChild(sentCard);
+      entry.appendChild(aiCard);
+      el.receivedLettersList.appendChild(entry);
+    });
+  }
+
+  function renderReplyArea(char) {
+    // 원한다면 여러 장 받을 수 있도록 작성 폼을 항상 열어둡니다.
     el.replyComposerCard.hidden = false;
-    el.exchangeCompleteArea.hidden = true;
     el.replyTargetName.textContent = char.name;
     el.letterUserNameInput.value = state.userName;
     el.letterCallNameInput.value = state.userCallName;
@@ -483,6 +626,8 @@
     el.sendReplyBtn.textContent = '답장 보내기';
     setBoxStatus(el.replyStatusBox, null, '');
     updateCounters();
+
+    renderReceivedLetters(char);
   }
 
   function openEnvelope(characterId) {
@@ -690,6 +835,7 @@
       ];
       state.chatThreads[char.id] = updated;
       delete state.pendingChatRequestIds[char.id];
+      saveUserCache();
 
       el.chatMessageInput.value = '';
       setBoxStatus(el.chatStatusBox, null, '');
@@ -723,6 +869,8 @@
 
     syncUserNameInputs(currentUserName);
     state.userCallName = currentCallName;
+    state.userNotes[char.id] = rawUserNote;
+    saveUserCache();
 
     if (!trimmedReply) {
       setBoxStatus(el.replyStatusBox, 'error', '전할 답장을 한 글자 이상 적어 주세요.');
@@ -774,19 +922,31 @@
         });
       }
 
-      state.completedExchanges[char.id] = {
-        userReply: trimmedReply,
-        usedNoteLength: rawUserNote.length,
-        aiReply: aiReplyText,
-        isSample,
-      };
+      const prevLetters = Array.isArray(state.receivedLetters[char.id])
+        ? state.receivedLetters[char.id]
+        : [];
+      state.receivedLetters[char.id] = [
+        {
+          id: generateRequestId(),
+          userReply: trimmedReply,
+          usedNoteLength: rawUserNote.length,
+          aiReply: aiReplyText,
+          isSample,
+          createdAt: new Date().toISOString(),
+        },
+        ...prevLetters,
+      ];
+
+      // 여러 장 받을 수 있도록 답장 입력칸만 비우고, 유저노트·이름·호칭은 캐시에 그대로 유지합니다.
       delete state.drafts[char.id];
-      delete state.userNotes[char.id];
       delete state.pendingRequestIds[char.id];
+      el.replyTextarea.value = '';
+      updateCounters();
+      saveUserCache();
 
       setBoxStatus(el.replyStatusBox, null, '');
-      renderReplyArea(char);
-      el.exchangeCompleteArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      renderReceivedLetters(char);
+      el.receivedLettersSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       if (err && err.code === 'DUPLICATE_REQUEST') {
         delete state.pendingRequestIds[char.id];
@@ -802,6 +962,8 @@
   }
 
   function init() {
+    loadUserCache();
+
     el.eventTitle.textContent = CONFIG.EVENT_TITLE || '크리스마스 우체국';
     el.eventSubtitle.textContent = CONFIG.EVENT_SUBTITLE || '겨울밤 우편함에 도착한 일곱 통의 편지';
     el.postmarkText.textContent = CONFIG.POSTMARK_TEXT || '12월 25일 특별 소인';
@@ -817,6 +979,7 @@
 
     el.letterCallNameInput.addEventListener('input', () => {
       state.userCallName = el.letterCallNameInput.value;
+      saveUserCache();
     });
 
     el.chatMessageInput.addEventListener('input', () => {
@@ -830,6 +993,7 @@
       if (state.activeCharacterId) {
         state.userNotes[state.activeCharacterId] = el.userNoteTextarea.value;
         delete state.pendingRequestIds[state.activeCharacterId];
+        saveUserCache();
       }
     });
 
@@ -838,6 +1002,7 @@
       if (state.activeCharacterId) {
         state.drafts[state.activeCharacterId] = el.replyTextarea.value;
         delete state.pendingRequestIds[state.activeCharacterId];
+        saveUserCache();
       }
     });
 
@@ -856,8 +1021,7 @@
         state.vnLineIndex += 1;
         renderVnDialogue(char);
       } else {
-        const target = el.replyComposerCard.hidden ? el.exchangeCompleteArea : el.replyComposerCard;
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.replyComposerCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
 
@@ -865,6 +1029,22 @@
     el.replyForm.addEventListener('submit', handleReplySubmit);
     el.backToMailboxBtn.addEventListener('click', closeEnvelope);
     el.returnAfterReplyBtn.addEventListener('click', closeEnvelope);
+
+    if (el.clearLocalCacheBtn) {
+      el.clearLocalCacheBtn.addEventListener('click', () => {
+        if (state.isSubmitting || state.isChatSending) return;
+        const ok = window.confirm(
+          '이 기기 브라우저 캐시에 저장된 유저노트, 대화, 받은 편지를 모두 지울까요?'
+        );
+        if (!ok) return;
+        clearUserCache();
+        if (state.activeCharacterId) {
+          openEnvelope(state.activeCharacterId);
+        } else {
+          renderMailbox();
+        }
+      });
+    }
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && state.activeCharacterId && !state.isSubmitting && !state.isChatSending) {
