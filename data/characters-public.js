@@ -1,64 +1,222 @@
 /**
  * [공개 캐릭터 설정 파일 — GitHub Pages에 공개되는 정보만 적습니다]
  *
- * 주의:
- * - 여기에는 방문자에게 보여줄 이름, 첫 편지, 일러스트 경로, 외부 링크만 적어 주세요.
- * - 캐릭터의 비공개 말투 지침, 관계 설정, 비밀 프롬프트 원문은 절대 이곳에 적지 마세요!
- *   (비공개 설정은 Google Secret Manager에만 등록합니다.)
+ * 보안 주의:
+ * - 여기에는 방문자에게 보여줄 이름, 짧은 소개, 공개 첫 대사/편지, 스탠딩 이미지 경로, 링크만 적어 주세요.
+ * - 캐릭터의 비공개 설정(말투 지침, 비밀 과거, 세부 프롬프트 원문)은 절대 이곳에 적지 말고
+ *   Google Secret Manager에만 등록하세요.
  *
- * 이미지 경로 안내:
- * - GitHub Pages의 /저장소이름/ 경로에서도 정상 작동하도록 './images/파일명.jpg'처럼
- *   반드시 './'로 시작하는 상대 경로를 사용해 주세요.
- * - 이미지가 아직 없다면 imagePath를 ''로 비워 두셔도 화면이 깨지지 않습니다.
+ * 스탠딩 이미지 교체 안내 (미연시 화면):
+ * - 배경이 투명한 PNG 스탠딩 일러스트 또는 상반신 이미지를 './images/파일명.png'로 넣고
+ *   아래 imagePath를 바꿔 주세요. (반드시 './'로 시작하는 상대 경로 사용)
+ * - 이미지가 아직 없거나 경로가 비어 있어도 미연시 화면과 편지가 깨지지 않습니다.
  */
 window.PUBLIC_CHARACTERS = [
   {
-    id: 'yuha',
-    name: '유하',
-    role: '겨울 골목의 작은 서점 주인',
-    envelopeNote: '시나몬 향이 밴 크림색 봉투',
-    stampLabel: '겨울 솔방울 우표',
-    stampCode: '1225-A',
-    stampVariant: 'pine', // 'pine' | 'snowflake' | 'holly'
-    sealVariant: 'wine', // 'wine' | 'gold' | 'forest'
-    sealInitial: '유',
-    imagePath: './images/sample-yuha.jpg',
-    imageAlt: '따뜻한 촛불 옆에서 크리스마스 편지를 쓰고 있는 유하의 일러스트',
+    id: 'chan-chiho',
+    name: '찬지호',
+    englishOrHanzi: '陳志豪',
+    role: '1996 홍콩 몽콕 CID 형사',
+    envelopeNote: '담배 향과 겨울 습기가 밴 1996년 홍콩 항공 봉투',
+    stampLabel: '1996 홍콩 항공우표',
+    stampCode: 'HK-9612',
+    stampVariant: 'wine',
+    sealVariant: 'wine',
+    sealInitial: '陳',
+    // 나중에 스탠딩 이미지를 './images/chan-chiho.png' 형태로 넣어 주세요.
+    imagePath: '',
+    imageAlt: '찬지호 스탠딩 일러스트',
+    sceneLabel: '1996년 12월, 몽콕 어느 낡은 다방 창가',
     linkUrl: '',
     linkLabel: '',
+    // 미연시 하단 대사창에 먼저 뜨는 짧은 등장 대사 (언어병기 지원)
+    vnOpeningLines: [
+      '어둑한 겨울비가 유리창을 두드리는 밤. 검은 선글라스 너머로 시선을 감춘 채, 찬지호가 구겨진 크림색 봉투 하나를 테이블 위로 툭 밀어 놓는다.',
+      '「仲以為你唔會嚟添。咁凍嘅天氣，行到過嚟都幾辛苦啦。」\n(안 올 줄 알았는데. 이렇게 추운 날씨에 여기까지 오느라 고생 꽤나 했겠네.)',
+      '「唔係咩大件事，見今日聖誕節，順手寫咗幾隻字。睇完唔使回都得，回咗我就唔客氣收低喇。」\n(별일은 아니고, 오늘 크리스마스라길래 지나가다 몇 자 적었어. 읽고 답장 안 해도 되는데, 보내면 뭐, 사양 않고 받아두지.)',
+    ],
+    letterDate: '1996년 12월, 홍콩의 어느 습한 겨울밤',
     firstLetter: [
-      '안녕, 눈 내리는 겨울밤에 우체국까지 발걸음해 줘서 고마워.',
-      '서점 문을 닫고 난로 옆에 앉으니 문득 올 한 해 동안 네가 얼마나 부지런히 하루하루를 건너왔는지 떠올랐어. 크고 거창한 일이 아니더라도, 지친 저녁에 스스로를 다독이며 버텨낸 날들이 분명 많았겠지.',
-      '오늘은 잠시 바쁜 마음을 내려놓고 따뜻한 차 한 잔과 함께 쉬어가길 바라. 괜찮다면 올겨울 네가 가장 기억에 남았던 순간이나, 내년에 슬쩍 바라는 작은 소원을 답장으로 들려줄래?',
+      '「喂，睇字唔好皺晒眉頭啦。我啲字本來就係咁核突。」\n(있지, 글씨 보면서 그렇게 미간 찌푸리지 마. 내 글씨 원래 이렇게 못생겼어.)',
+      '12월이라고 해 봐야 홍콩은 눈 한 번 제대로 안 내려. 대신 바닷바람에 습기가 잔뜩 섞여서, 셔츠 깃 사이로 스며드는 냉기가 제법 귀찮게 굴지. 조던 쪽 낡은 아파트 창문 틈으로 밤공기가 새어 들어오는데, 마침 서류 뭉치 밑에 굴러다니던 편지지가 눈에 띄길래 라이터로 담배 하나 붙여 물고 앉았어.',
+      '올 한 해 너도 꽤 바쁘게 굴렀잖아. 몽콕 골목이나 네 하루나, 가만 보면 멀쩡히 굴러가는 날보다 골치 아픈 날이 더 많은 것 같기도 하고. 그래도 여기까지 멀쩡히 걸어온 것만 봐도 나쁘지 않은 장사지. 뭐, 누가 알아주든 말든 결국 자기 밥그릇 챙기고 버텨내는 쪽이 이기는 거니까.',
+      '「所以話，今晚就唔好諗咁多無謂嘢喇。飲杯熱嘅，早啲瞓。」\n(그러니까 말인데, 오늘 밤만큼은 쓸데없는 생각 좀 접어둬. 따뜻한 거 한 잔 마시고 일찍 자.)',
+      '거창한 크리스마스 인사 같은 건 내 체질도 아니고, 그렇다고 빈손으로 넘어가자니 괜히 찜찜해서 몇 줄 남겼어. 편지만 읽고 덮어도 상관없어. 혹시 네 쪽에서도 털어놓을 이야기가 남아 있으면, 아래에 짧게 적어 보내. 삐삐 울리는 틈 사이로 읽어 보고, 내 식대로 답장 하나 띄워 줄 테니까.',
     ].join('\n\n'),
-    letterDate: '12월의 어느 조용한 밤',
-    letterSign: '작은 서점 창가에서, 유하가',
-    // 테스트 모드(MODE: 'test')에서만 보여줄 가짜 예시 답장 (운영 모드에서는 사용되지 않음)
-    testModeSampleReply:
-      '답장 고마워. 네가 적어준 이야기를 천천히 읽고 나니 서점 안이 한층 더 따뜻해진 기분이야. 올겨울 남은 날들도 무리하지 말고 포근하게 보내길 바랄게. 메리 크리스마스.',
+    letterSign: '몽콕 어느 낡은 책상 앞에서, 찬지호',
+    // 테스트 모드(MODE: 'test') 전용 예시 답장
+    testModeSampleReply: [
+      '테이블 위에 놓여 있던 낡은 라이터가 찰칵, 짧은 쇳소리를 냈다. 찬지호는 선글라스 테를 손가락 끝으로 슬쩍 밀어 올리며 네가 보내온 편지와 기억의 조각들을 천천히 훑어보았다. 창밖으로는 1996년 12월의 눅눅한 홍콩 밤바람이 네온 불빛을 흔들고 있었다.',
+      '「睇嚟你真係有好多嘢想講喎。行啦，我都唔係咁得閒，不過你嘅信就另計。」\n(보아하니 하고 싶은 말이 꽤 쌓였네. 그래, 나도 그렇게 한가한 몸은 아닌데 네 편지라면 얘기가 좀 다르지.)',
+      '※ 현재는 테스트 모드입니다. Google Cloud Run에 배포하고 운영 모드(MODE: "live")로 연결하면, 위에서 입력하신 유저노트(장기기억)와 답장을 모두 반영해 Gemini 4 Carbon이 5,000자 이상의 유려한 장문 편지와 광둥어·한국어 병기 대사를 생성해 드립니다.',
+    ].join('\n\n'),
   },
   {
-    id: 'doyun',
-    name: '도윤',
-    role: '눈 오는 밤의 야간 우체국 안내인',
-    envelopeNote: '빛바랜 금박 인장이 찍힌 편지',
-    stampLabel: '첫눈 결정 우표',
-    stampCode: '1225-B',
-    stampVariant: 'snowflake',
+    id: 'char-2',
+    name: '캐릭터 2 (예시)',
+    englishOrHanzi: 'SAMPLE 02',
+    role: '캐릭터 소개를 입력해 주세요',
+    envelopeNote: 'data/characters-public.js에서 수정할 수 있는 두 번째 봉투',
+    stampLabel: '겨울 솔방울 우표',
+    stampCode: '1225-02',
+    stampVariant: 'pine',
     sealVariant: 'gold',
-    sealInitial: '도',
-    imagePath: './images/sample-doyun.jpg',
-    imageAlt: '황동 등불과 밀랍 봉인 편지를 들고 서 있는 도윤의 일러스트',
+    sealInitial: '이',
+    imagePath: './images/sample-yuha.jpg',
+    imageAlt: '두 번째 캐릭터 예시 일러스트',
+    sceneLabel: '눈 내리는 겨울밤, 따뜻한 실내',
     linkUrl: '',
     linkLabel: '',
+    vnOpeningLines: [
+      '조용한 겨울밤, 크림색 봉투가 우편함에 도착해 있다.',
+      '“오랜만이에요. 추운 날씨에 잘 지내고 있나요? 크리스마스 편지를 남겨 두었어요.”',
+    ],
+    letterDate: '12월의 어느 조용한 밤',
     firstLetter: [
-      '우체국 불빛을 보고 잘 찾아오셨네요. 밖은 꽤 추웠을 텐데 손부터 녹이세요.',
-      '매년 12월이 되면 전하지 못한 안부나 혼자 품고 있던 마음들이 이곳 우편함에 차곡차곡 쌓입니다. 그중에서도 오늘 당신 앞으로 도착한 이 편지가 잠시나마 든든한 쉼표가 되었으면 좋겠습니다.',
-      '바쁘시다면 이 편지만 읽고 편히 돌아가셔도 괜찮습니다. 혹시 올해를 마무리하며 꼭 건네고 싶은 말이 남아 있다면, 아래에 짧게 남겨 주세요. 우체국 불이 꺼지기 전에 정성껏 답장을 적어 보내드릴게요.',
+      '여기는 두 번째 캐릭터의 공개 첫 편지 자리입니다.',
+      'PUBLIC_GITHUB_PAGES/data/characters-public.js 파일에서 이름, 스탠딩 이미지 경로, 첫 대사, 공개 편지를 원하시는 내용으로 자유롭게 바꿔 주세요.',
     ].join('\n\n'),
-    letterDate: '겨울 우체국 야간 당직 중에',
-    letterSign: '등불을 밝혀 두며, 도윤 드림',
-    testModeSampleReply:
-      '보내주신 답장 잘 받았습니다. 한 해의 끝자락에서 이렇게 진심을 나눠 주셔서 오히려 제가 큰 힘을 얻었네요. 돌아가시는 길 춥지 않게 옷깃 잘 여미시고, 평온한 크리스마스 보내시길 바랍니다.',
+    letterSign: '두 번째 캐릭터 드림',
+    testModeSampleReply: '테스트 모드 예시 답장입니다. 실제 배포 후에는 입력한 유저노트와 답장을 반영한 장문 편지가 도착합니다.',
+  },
+  {
+    id: 'char-3',
+    name: '캐릭터 3 (예시)',
+    englishOrHanzi: 'SAMPLE 03',
+    role: '캐릭터 소개를 입력해 주세요',
+    envelopeNote: '세 번째 캐릭터의 크리스마스 봉투',
+    stampLabel: '첫눈 결정 우표',
+    stampCode: '1225-03',
+    stampVariant: 'snowflake',
+    sealVariant: 'forest',
+    sealInitial: '삼',
+    imagePath: './images/sample-doyun.jpg',
+    imageAlt: '세 번째 캐릭터 예시 일러스트',
+    sceneLabel: '겨울 우체국 창가',
+    linkUrl: '',
+    linkLabel: '',
+    vnOpeningLines: [
+      '빛바랜 금박 인장이 찍힌 세 번째 봉투가 놓여 있다.',
+      '“편지 기다렸죠? 천천히 읽고, 하고 싶은 말이 있으면 답장해 주세요.”',
+    ],
+    letterDate: '12월의 크리스마스 우체국에서',
+    firstLetter: [
+      '여기는 세 번째 캐릭터의 공개 첫 편지 자리입니다.',
+      '캐릭터 7명 구조로 미리 세팅해 두었으니, 실제 캐릭터 정보만 순서대로 채워 넣으시면 됩니다.',
+    ].join('\n\n'),
+    letterSign: '세 번째 캐릭터 드림',
+    testModeSampleReply: '테스트 모드 예시 답장입니다. 실제 배포 후에는 입력한 유저노트와 답장을 반영한 장문 편지가 도착합니다.',
+  },
+  {
+    id: 'char-4',
+    name: '캐릭터 4 (예시)',
+    englishOrHanzi: 'SAMPLE 04',
+    role: '캐릭터 소개를 입력해 주세요',
+    envelopeNote: '네 번째 캐릭터의 크리스마스 봉투',
+    stampLabel: '호랑가시나무 우표',
+    stampCode: '1225-04',
+    stampVariant: 'holly',
+    sealVariant: 'wine',
+    sealInitial: '사',
+    imagePath: '',
+    imageAlt: '네 번째 캐릭터 스탠딩 일러스트',
+    sceneLabel: '겨울밤 편지함 앞',
+    linkUrl: '',
+    linkLabel: '',
+    vnOpeningLines: [
+      '호랑가시나무 우표가 붙은 네 번째 봉투가 도착해 있다.',
+      '“메리 크리스마스. 올겨울 꼭 전하고 싶은 말이 있어서 편지를 썼어.”',
+    ],
+    letterDate: '12월의 어느 저녁',
+    firstLetter: [
+      '여기는 네 번째 캐릭터의 공개 첫 편지 자리입니다.',
+      '이미지가 아직 비어 있어도 미연시 화면이 깨지지 않도록 설계되어 있습니다.',
+    ].join('\n\n'),
+    letterSign: '네 번째 캐릭터 드림',
+    testModeSampleReply: '테스트 모드 예시 답장입니다. 실제 배포 후에는 입력한 유저노트와 답장을 반영한 장문 편지가 도착합니다.',
+  },
+  {
+    id: 'char-5',
+    name: '캐릭터 5 (예시)',
+    englishOrHanzi: 'SAMPLE 05',
+    role: '캐릭터 소개를 입력해 주세요',
+    envelopeNote: '다섯 번째 캐릭터의 크리스마스 봉투',
+    stampLabel: '겨울 촛불 우표',
+    stampCode: '1225-05',
+    stampVariant: 'pine',
+    sealVariant: 'gold',
+    sealInitial: '오',
+    imagePath: '',
+    imageAlt: '다섯 번째 캐릭터 스탠딩 일러스트',
+    sceneLabel: '겨울밤의 서재',
+    linkUrl: '',
+    linkLabel: '',
+    vnOpeningLines: [
+      '금박 밀랍이 찍힌 다섯 번째 봉투가 책상 위에 놓여 있다.',
+      '“올 한 해도 수고 많았어요. 잠시 앉아서 이 편지를 읽어 봐요.”',
+    ],
+    letterDate: '12월의 어느 밤',
+    firstLetter: [
+      '여기는 다섯 번째 캐릭터의 공개 첫 편지 자리입니다.',
+      'PUBLIC_GITHUB_PAGES/data/characters-public.js에서 편하게 교체하세요.',
+    ].join('\n\n'),
+    letterSign: '다섯 번째 캐릭터 드림',
+    testModeSampleReply: '테스트 모드 예시 답장입니다. 실제 배포 후에는 입력한 유저노트와 답장을 반영한 장문 편지가 도착합니다.',
+  },
+  {
+    id: 'char-6',
+    name: '캐릭터 6 (예시)',
+    englishOrHanzi: 'SAMPLE 06',
+    role: '캐릭터 소개를 입력해 주세요',
+    envelopeNote: '여섯 번째 캐릭터의 크리스마스 봉투',
+    stampLabel: '겨울 별자리 우표',
+    stampCode: '1225-06',
+    stampVariant: 'snowflake',
+    sealVariant: 'forest',
+    sealInitial: '육',
+    imagePath: '',
+    imageAlt: '여섯 번째 캐릭터 스탠딩 일러스트',
+    sceneLabel: '눈 오는 거리 모퉁이',
+    linkUrl: '',
+    linkLabel: '',
+    vnOpeningLines: [
+      '짙은 숲색 밀랍 인장이 찍힌 여섯 번째 봉투가 도착해 있다.',
+      '“차가운 밤이지만, 이 편지가 조금이라도 따뜻했으면 좋겠어.”',
+    ],
+    letterDate: '12월의 크리스마스 이브',
+    firstLetter: [
+      '여기는 여섯 번째 캐릭터의 공개 첫 편지 자리입니다.',
+      'PUBLIC_GITHUB_PAGES/data/characters-public.js에서 편하게 교체하세요.',
+    ].join('\n\n'),
+    letterSign: '여섯 번째 캐릭터 드림',
+    testModeSampleReply: '테스트 모드 예시 답장입니다. 실제 배포 후에는 입력한 유저노트와 답장을 반영한 장문 편지가 도착합니다.',
+  },
+  {
+    id: 'char-7',
+    name: '캐릭터 7 (예시)',
+    englishOrHanzi: 'SAMPLE 07',
+    role: '캐릭터 소개를 입력해 주세요',
+    envelopeNote: '일곱 번째 캐릭터의 크리스마스 봉투',
+    stampLabel: '크리스마스 소인 우표',
+    stampCode: '1225-07',
+    stampVariant: 'holly',
+    sealVariant: 'wine',
+    sealInitial: '칠',
+    imagePath: '',
+    imageAlt: '일곱 번째 캐릭터 스탠딩 일러스트',
+    sceneLabel: '우체국 마지막 창구',
+    linkUrl: '',
+    linkLabel: '',
+    vnOpeningLines: [
+      '마지막 일곱 번째 봉투가 우편함 안쪽에서 반짝이고 있다.',
+      '“마지막까지 찾아와 줘서 고마워. 네게 전할 크리스마스 편지야.”',
+    ],
+    letterDate: '12월 25일',
+    firstLetter: [
+      '여기는 일곱 번째 캐릭터의 공개 첫 편지 자리입니다.',
+      'PUBLIC_GITHUB_PAGES/data/characters-public.js에서 편하게 교체하세요.',
+    ].join('\n\n'),
+    letterSign: '일곱 번째 캐릭터 드림',
+    testModeSampleReply: '테스트 모드 예시 답장입니다. 실제 배포 후에는 입력한 유저노트와 답장을 반영한 장문 편지가 도착합니다.',
   },
 ];

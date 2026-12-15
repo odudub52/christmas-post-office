@@ -6,24 +6,23 @@
 
   const MODE = CONFIG.MODE === 'live' ? 'live' : 'test';
   const API_BASE_URL = String(CONFIG.API_BASE_URL || '').replace(/\/+$/, '');
-  const MAX_REPLY_CHARS = Number(CONFIG.MAX_REPLY_CHARS) || 300;
-  const REQUEST_TIMEOUT_MS = Number(CONFIG.REQUEST_TIMEOUT_MS) || 25000;
+  const MAX_REPLY_CHARS = Number(CONFIG.MAX_REPLY_CHARS) || 1000;
+  const REQUEST_TIMEOUT_MS = Number(CONFIG.REQUEST_TIMEOUT_MS) || 95000;
 
   /**
    * 탭 메모리 전용 상태 (localStorage / sessionStorage / 쿠키 / 분석도구 일절 미사용)
-   * 새로고침하면 모든 작성 내용과 주고받은 답장이 완전히 사라집니다.
+   * 새로고침하면 유저노트, 작성 내용, 주고받은 답장이 완전히 사라집니다.
    */
   const state = {
     activeCharacterId: null,
+    vnLineIndex: 0,
     isSubmitting: false,
-    // 캐릭터별 답장 완료 상태: { [charId]: { userReply, aiReply, isSample } }
     completedExchanges: Object.create(null),
-    // 캐릭터별 작성 중인 임시 초안과 중복 방지 requestId
     drafts: Object.create(null),
+    userNotes: Object.create(null),
     pendingRequestIds: Object.create(null),
   };
 
-  // DOM 참조
   const el = {
     eventTitle: document.getElementById('eventTitle'),
     eventSubtitle: document.getElementById('eventSubtitle'),
@@ -34,27 +33,38 @@
     letterView: document.getElementById('letterView'),
     backToMailboxBtn: document.getElementById('backToMailboxBtn'),
     letterStampTag: document.getElementById('letterStampTag'),
+    vnSceneLabel: document.getElementById('vnSceneLabel'),
+    characterExternalLink: document.getElementById('characterExternalLink'),
     characterImage: document.getElementById('characterImage'),
     illustrationFallback: document.getElementById('illustrationFallback'),
     fallbackStampArt: document.getElementById('fallbackStampArt'),
     fallbackCaption: document.getElementById('fallbackCaption'),
+    vnNameplate: document.getElementById('vnNameplate'),
+    vnRolePill: document.getElementById('vnRolePill'),
+    vnDialogueText: document.getElementById('vnDialogueText'),
+    vnLineCounter: document.getElementById('vnLineCounter'),
+    vnPrevLineBtn: document.getElementById('vnPrevLineBtn'),
+    vnNextLineBtn: document.getElementById('vnNextLineBtn'),
     letterDate: document.getElementById('letterDate'),
     letterCharacterName: document.getElementById('letterCharacterName'),
     letterCharacterRole: document.getElementById('letterCharacterRole'),
-    characterExternalLink: document.getElementById('characterExternalLink'),
     letterDividerSeal: document.getElementById('letterDividerSeal'),
     firstLetterBody: document.getElementById('firstLetterBody'),
     letterSign: document.getElementById('letterSign'),
     replyComposerCard: document.getElementById('replyComposerCard'),
     replyTargetName: document.getElementById('replyTargetName'),
     replyForm: document.getElementById('replyForm'),
+    userNoteTextarea: document.getElementById('userNoteTextarea'),
+    userNoteCounter: document.getElementById('userNoteCounter'),
     replyTextarea: document.getElementById('replyTextarea'),
     replyCounter: document.getElementById('replyCounter'),
     sendReplyBtn: document.getElementById('sendReplyBtn'),
     replyStatusBox: document.getElementById('replyStatusBox'),
     exchangeCompleteArea: document.getElementById('exchangeCompleteArea'),
     sentUserReplyText: document.getElementById('sentUserReplyText'),
+    sentUserNoteBadge: document.getElementById('sentUserNoteBadge'),
     aiReplyFromLabel: document.getElementById('aiReplyFromLabel'),
+    aiReplyLengthTag: document.getElementById('aiReplyLengthTag'),
     aiReplyBadge: document.getElementById('aiReplyBadge'),
     aiReplyBody: document.getElementById('aiReplyBody'),
     returnAfterReplyBtn: document.getElementById('returnAfterReplyBtn'),
@@ -99,12 +109,13 @@
         'd',
         'M12 12c-2-4-6-5-9-3 1 3 3 6 7 6M12 12c2-4 6-5 9-3-1 3-3 6-7 6M12 13v6'
       );
-    } else {
-      // pine / tree
+    } else if (variant === 'wine') {
       path.setAttribute(
         'd',
-        'M12 3l-5 7h3l-4 6h12l-4-6h3l-5-7zM12 16v5'
+        'M3 7h18v10H3zM3 7l9 6 9-6'
       );
+    } else {
+      path.setAttribute('d', 'M12 3l-5 7h3l-4 6h12l-4-6h3l-5-7zM12 16v5');
     }
     svg.appendChild(path);
     return svg;
@@ -128,6 +139,63 @@
     return svg;
   }
 
+  /**
+   * XSS 안전 텍스트 렌더러 (언어병기 「원문」<br>(한국어 번역) 자동 스타일링 지원)
+   * - innerHTML을 쓰지 않고 textContent와 DOM 노드로만 안전하게 그립니다.
+   */
+  function normalizeLineBreaks(rawText) {
+    return String(rawText || '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/\r\n/g, '\n');
+  }
+
+  function renderRichLetterInto(container, rawText, { compact = false } = {}) {
+    container.textContent = '';
+    const normalized = normalizeLineBreaks(rawText);
+    const blocks = normalized.split(/\n\s*\n/);
+
+    blocks.forEach((block) => {
+      const trimmedBlock = block.trim();
+      if (!trimmedBlock) return;
+
+      const lines = trimmedBlock
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      // 블록 내부에 「...」와 (...) 병기 쌍이 섞여 있거나 단독인 경우 안전하게 분리 렌더링
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i];
+        const nextLine = lines[i + 1];
+
+        if (line.startsWith('「') && nextLine && nextLine.startsWith('(')) {
+          const wrap = document.createElement('div');
+          wrap.className = compact ? 'bilingual-inline' : 'bilingual-block';
+
+          const orig = document.createElement('span');
+          orig.className = 'bilingual-original';
+          orig.textContent = line;
+
+          const ko = document.createElement('span');
+          ko.className = 'bilingual-ko';
+          ko.textContent = nextLine;
+
+          wrap.appendChild(orig);
+          if (compact) wrap.appendChild(document.createElement('br'));
+          wrap.appendChild(ko);
+          container.appendChild(wrap);
+          i += 2;
+        } else {
+          const p = document.createElement('p');
+          p.textContent = line;
+          container.appendChild(p);
+          i += 1;
+        }
+      }
+    });
+  }
+
   function setStatus(type, message) {
     if (!message) {
       el.replyStatusBox.hidden = true;
@@ -140,10 +208,13 @@
     el.replyStatusBox.className = `status-box ${type === 'loading' ? 'is-loading' : 'is-error'}`;
   }
 
-  function updateCounter() {
-    const len = el.replyTextarea.value.length;
-    el.replyCounter.textContent = `${len} / ${MAX_REPLY_CHARS}자`;
-    if (len > MAX_REPLY_CHARS) {
+  function updateCounters() {
+    const noteLen = el.userNoteTextarea.value.length;
+    el.userNoteCounter.textContent = `${noteLen.toLocaleString('ko-KR')}자 (제한 없음)`;
+
+    const replyLen = el.replyTextarea.value.length;
+    el.replyCounter.textContent = `${replyLen} / ${MAX_REPLY_CHARS}자`;
+    if (replyLen > MAX_REPLY_CHARS) {
       el.replyCounter.classList.add('over-limit');
     } else {
       el.replyCounter.classList.remove('over-limit');
@@ -152,14 +223,6 @@
 
   function renderMailbox() {
     el.envelopeList.textContent = '';
-
-    if (CHARACTERS.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'section-guide';
-      empty.textContent = '아직 도착한 편지가 없어요. data/characters-public.js에 캐릭터를 추가해 주세요.';
-      el.envelopeList.appendChild(empty);
-      return;
-    }
 
     CHARACTERS.forEach((char) => {
       const itemWrap = document.createElement('div');
@@ -171,7 +234,6 @@
       btn.setAttribute('aria-label', `${char.name}의 크리스마스 편지 봉투 열기`);
       btn.addEventListener('click', () => openEnvelope(char.id));
 
-      // 상단 봉투 덮개 + 소인 + 우표
       const flap = document.createElement('div');
       flap.className = 'envelope-flap';
 
@@ -194,7 +256,6 @@
       flap.appendChild(postmark);
       flap.appendChild(stamp);
 
-      // 하단 봉투 본문
       const body = document.createElement('div');
       body.className = 'envelope-body';
 
@@ -206,6 +267,13 @@
       const nameHeading = document.createElement('h3');
       nameHeading.className = 'envelope-name';
       nameHeading.textContent = char.name;
+
+      if (char.englishOrHanzi) {
+        const sub = document.createElement('span');
+        sub.className = 'envelope-subname';
+        sub.textContent = char.englishOrHanzi;
+        nameHeading.appendChild(sub);
+      }
 
       if (state.completedExchanges[char.id]) {
         const doneChip = document.createElement('span');
@@ -252,10 +320,10 @@
     });
   }
 
-  function showIllustration(char) {
+  function showStandingSprite(char) {
     el.fallbackStampArt.textContent = '';
-    el.fallbackStampArt.appendChild(createStampSvg(char.stampVariant || 'pine', 38));
-    el.fallbackCaption.textContent = `${char.name}의 크리스마스 엽서`;
+    el.fallbackStampArt.appendChild(createStampSvg(char.stampVariant || 'pine', 30));
+    el.fallbackCaption.textContent = char.englishOrHanzi ? `${char.name} · ${char.englishOrHanzi}` : char.name;
 
     const showFallback = () => {
       el.characterImage.hidden = true;
@@ -272,20 +340,27 @@
       el.illustrationFallback.hidden = true;
     };
     el.characterImage.onerror = showFallback;
-    el.characterImage.alt = char.imageAlt || `${char.name}의 크리스마스 일러스트`;
+    el.characterImage.alt = char.imageAlt || `${char.name} 스탠딩 일러스트`;
     el.characterImage.src = char.imagePath;
   }
 
-  function renderLetterParagraphs(text) {
-    el.firstLetterBody.textContent = '';
-    const paragraphs = String(text || '').split(/\n\s*\n/);
-    paragraphs.forEach((para) => {
-      const trimmed = para.trim();
-      if (!trimmed) return;
-      const p = document.createElement('p');
-      p.textContent = trimmed;
-      el.firstLetterBody.appendChild(p);
-    });
+  function renderVnDialogue(char) {
+    const lines =
+      Array.isArray(char.vnOpeningLines) && char.vnOpeningLines.length > 0
+        ? char.vnOpeningLines
+        : [`${char.name}의 크리스마스 편지가 도착해 있습니다.`];
+
+    const idx = Math.max(0, Math.min(state.vnLineIndex, lines.length - 1));
+    state.vnLineIndex = idx;
+
+    el.vnNameplate.textContent = char.name;
+    el.vnRolePill.textContent = char.role || '';
+    renderRichLetterInto(el.vnDialogueText, lines[idx], { compact: true });
+
+    el.vnLineCounter.textContent = `장면 ${idx + 1} / ${lines.length}`;
+    el.vnPrevLineBtn.disabled = idx === 0;
+    el.vnNextLineBtn.disabled = idx >= lines.length - 1;
+    el.vnNextLineBtn.textContent = idx >= lines.length - 1 ? '아래 편지 읽기 ↓' : '다음 대사';
   }
 
   function renderReplyArea(char) {
@@ -295,22 +370,31 @@
       el.replyComposerCard.hidden = true;
       el.exchangeCompleteArea.hidden = false;
       el.sentUserReplyText.textContent = completed.userReply;
-      el.aiReplyFromLabel.textContent = `${char.name}에게서 온 답장`;
-      el.aiReplyBody.textContent = completed.aiReply;
+      if (completed.usedNoteLength > 0) {
+        el.sentUserNoteBadge.hidden = false;
+        el.sentUserNoteBadge.textContent = `유저노트(장기기억 ${completed.usedNoteLength.toLocaleString('ko-KR')}자)를 함께 전달했어요.`;
+      } else {
+        el.sentUserNoteBadge.hidden = true;
+      }
+
+      el.aiReplyFromLabel.textContent = `${char.name}에게서 도착한 답장`;
+      el.aiReplyLengthTag.textContent = `약 ${completed.aiReply.length.toLocaleString('ko-KR')}자`;
       el.aiReplyBadge.hidden = !completed.isSample;
-      el.aiReplyBadge.textContent = completed.isSample ? '테스트 모드 예시 답장' : '';
+      renderRichLetterInto(el.aiReplyBody, completed.aiReply);
       return;
     }
 
     el.replyComposerCard.hidden = false;
     el.exchangeCompleteArea.hidden = true;
     el.replyTargetName.textContent = char.name;
+    el.userNoteTextarea.value = state.userNotes[char.id] || '';
     el.replyTextarea.value = state.drafts[char.id] || '';
+    el.userNoteTextarea.disabled = false;
     el.replyTextarea.disabled = false;
     el.sendReplyBtn.disabled = false;
     el.sendReplyBtn.textContent = '답장 보내기';
     setStatus(null, '');
-    updateCounter();
+    updateCounters();
   }
 
   function openEnvelope(characterId) {
@@ -318,24 +402,30 @@
     if (!char) return;
 
     state.activeCharacterId = char.id;
+    state.vnLineIndex = 0;
+
     el.letterStampTag.textContent = `${char.stampLabel || '우표'} · ${char.stampCode || '1225'}`;
+    el.vnSceneLabel.textContent = char.sceneLabel || '크리스마스 우체국';
     el.letterDate.textContent = char.letterDate || '12월의 크리스마스 우체국';
-    el.letterCharacterName.textContent = char.name;
+    el.letterCharacterName.textContent = char.englishOrHanzi
+      ? `${char.name} (${char.englishOrHanzi})`
+      : char.name;
     el.letterCharacterRole.textContent = char.role || '';
     el.letterDividerSeal.textContent = char.sealInitial || char.name.slice(0, 1);
     el.letterSign.textContent = char.letterSign || `${char.name} 드림`;
 
     if (char.linkUrl && /^https?:\/\//i.test(char.linkUrl)) {
       el.characterExternalLink.href = char.linkUrl;
-      el.characterExternalLink.textContent = char.linkLabel || '캐릭터 소개 보러 가기';
+      el.characterExternalLink.textContent = char.linkLabel || '캐릭터 소개 보기';
       el.characterExternalLink.hidden = false;
     } else {
       el.characterExternalLink.hidden = true;
       el.characterExternalLink.removeAttribute('href');
     }
 
-    showIllustration(char);
-    renderLetterParagraphs(char.firstLetter);
+    showStandingSprite(char);
+    renderVnDialogue(char);
+    renderRichLetterInto(el.firstLetterBody, char.firstLetter);
     renderReplyArea(char);
 
     el.mailboxView.hidden = true;
@@ -355,13 +445,14 @@
 
   function lockForm(locked) {
     state.isSubmitting = locked;
+    el.userNoteTextarea.disabled = locked;
     el.replyTextarea.disabled = locked;
     el.sendReplyBtn.disabled = locked;
     el.backToMailboxBtn.disabled = locked;
     el.sendReplyBtn.textContent = locked ? '답장을 쓰는 중...' : '답장 보내기';
   }
 
-  async function requestReplyFromServer({ characterId, userReply, requestId }) {
+  async function requestReplyFromServer({ characterId, userReply, userNote, requestId }) {
     if (!API_BASE_URL) {
       throw new Error(
         '아직 백엔드 서버 주소가 연결되지 않았어요. config.js에 Cloud Run 주소를 입력했는지 확인해 주세요.'
@@ -378,10 +469,11 @@
           'Content-Type': 'application/json',
         },
         signal: controller.signal,
-        // 허용된 최소 필드만 POST 본문으로 전송 (URL/쿼리 문자열 금지)
+        // 허용된 필드만 POST 본문으로 전송 (URL/쿼리 문자열 금지)
         body: JSON.stringify({
           characterId,
           userReply,
+          userNote,
           requestId,
         }),
       });
@@ -411,7 +503,9 @@
       return data.reply.trim();
     } catch (err) {
       if (err && err.name === 'AbortError') {
-        throw new Error('응답 시간이 조금 길어지고 있어요. 작성하신 글은 그대로 두었으니 잠시 후 다시 눌러 주세요.');
+        throw new Error(
+          '긴 편지를 쓰는 데 시간이 조금 더 걸리고 있어요. 작성하신 글과 유저노트는 그대로 두었으니 잠시 후 다시 시도해 주세요.'
+        );
       }
       if (err instanceof TypeError) {
         throw new Error('우체국 서버에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 다시 보내 보세요.');
@@ -429,70 +523,71 @@
     const char = CHARACTERS.find((c) => c.id === state.activeCharacterId);
     if (!char) return;
 
-    const rawText = el.replyTextarea.value;
-    const trimmed = rawText.trim();
+    const trimmedReply = el.replyTextarea.value.trim();
+    const rawUserNote = el.userNoteTextarea.value.trim();
 
-    if (!trimmed) {
+    if (!trimmedReply) {
       setStatus('error', '전할 답장을 한 글자 이상 적어 주세요.');
       el.replyTextarea.focus();
       return;
     }
 
-    if (trimmed.length > MAX_REPLY_CHARS) {
+    if (trimmedReply.length > MAX_REPLY_CHARS) {
       setStatus('error', `답장은 최대 ${MAX_REPLY_CHARS}자까지 보낼 수 있어요. 조금만 줄여서 다시 보내 주세요.`);
       el.replyTextarea.focus();
       return;
     }
 
-    // 동일 초안 재시도 시 같은 requestId를 유지해 중복 과금을 방지합니다.
     if (!state.pendingRequestIds[char.id]) {
       state.pendingRequestIds[char.id] = generateRequestId();
     }
     const requestId = state.pendingRequestIds[char.id];
 
     lockForm(true);
-    setStatus('loading', `${char.name}가 답장을 쓰는 중이에요... 잠시만 기다려 주세요.`);
+    setStatus(
+      'loading',
+      `${char.name}가 기억을 되짚으며 긴 크리스마스 답장을 쓰는 중이에요... (장문 편지라 30초~1분 정도 걸릴 수 있어요)`
+    );
 
     try {
       let aiReplyText = '';
       let isSample = false;
 
       if (MODE === 'test') {
-        // 테스트 모드: 실제 AI 호출 및 요금 없음
         await new Promise((resolve) => window.setTimeout(resolve, 650));
         aiReplyText =
           char.testModeSampleReply ||
-          '테스트 모드 예시 답장입니다. 실제 배포 후에는 캐릭터의 말투로 답장이 도착해요.';
+          '테스트 모드 예시 답장입니다. 운영 모드에서는 유저노트와 답장을 반영한 5,000자 이상의 장문 편지가 도착합니다.';
         isSample = true;
       } else {
-        // 운영 모드: 서버 연결 실패 시 절대 가짜 응답으로 덮지 않음
         aiReplyText = await requestReplyFromServer({
           characterId: char.id,
-          userReply: trimmed,
+          userReply: trimmedReply,
+          userNote: rawUserNote,
           requestId,
         });
       }
 
       state.completedExchanges[char.id] = {
-        userReply: trimmed,
+        userReply: trimmedReply,
+        usedNoteLength: rawUserNote.length,
         aiReply: aiReplyText,
         isSample,
       };
       delete state.drafts[char.id];
+      delete state.userNotes[char.id];
       delete state.pendingRequestIds[char.id];
 
       setStatus(null, '');
       renderReplyArea(char);
-      el.exchangeCompleteArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      el.exchangeCompleteArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
-      // 실패 시 작성 중인 글은 그대로 유지합니다.
       if (err && err.code === 'DUPLICATE_REQUEST') {
-        // 이미 서버에 접수된 requestId였다면, 사용자가 의도적으로 다시 보낼 때 새 ID가 발급되도록 초기화
         delete state.pendingRequestIds[char.id];
       }
       setStatus(
         'error',
-        (err && err.message) || '답장을 보내지 못했어요. 작성한 글은 그대로 있으니 잠시 후 다시 시도해 주세요.'
+        (err && err.message) || '답장을 보내지 못했어요. 작성한 글과 유저노트는 그대로 있으니 잠시 후 다시 시도해 주세요.'
       );
     } finally {
       lockForm(false);
@@ -501,16 +596,40 @@
 
   function init() {
     el.eventTitle.textContent = CONFIG.EVENT_TITLE || '크리스마스 우체국';
-    el.eventSubtitle.textContent = CONFIG.EVENT_SUBTITLE || '마음이 닿는 겨울의 우편함';
-    el.postmarkText.textContent = CONFIG.POSTMARK_TEXT || 'SEOUL · DEC 25';
+    el.eventSubtitle.textContent = CONFIG.EVENT_SUBTITLE || '겨울밤 우편함에 도착한 일곱 통의 편지';
+    el.postmarkText.textContent = CONFIG.POSTMARK_TEXT || 'CHRISTMAS POST · DEC 25';
     el.modeBanner.hidden = MODE !== 'test';
 
+    el.userNoteTextarea.addEventListener('input', () => {
+      updateCounters();
+      if (state.activeCharacterId) {
+        state.userNotes[state.activeCharacterId] = el.userNoteTextarea.value;
+        delete state.pendingRequestIds[state.activeCharacterId];
+      }
+    });
+
     el.replyTextarea.addEventListener('input', () => {
-      updateCounter();
+      updateCounters();
       if (state.activeCharacterId) {
         state.drafts[state.activeCharacterId] = el.replyTextarea.value;
-        // 사용자가 글을 수정하면 새 답장 시도로 보고 requestId를 새로 준비
         delete state.pendingRequestIds[state.activeCharacterId];
+      }
+    });
+
+    el.vnPrevLineBtn.addEventListener('click', () => {
+      const char = CHARACTERS.find((c) => c.id === state.activeCharacterId);
+      if (!char || state.vnLineIndex <= 0) return;
+      state.vnLineIndex -= 1;
+      renderVnDialogue(char);
+    });
+
+    el.vnNextLineBtn.addEventListener('click', () => {
+      const char = CHARACTERS.find((c) => c.id === state.activeCharacterId);
+      if (!char) return;
+      const maxIdx = (char.vnOpeningLines?.length || 1) - 1;
+      if (state.vnLineIndex < maxIdx) {
+        state.vnLineIndex += 1;
+        renderVnDialogue(char);
       }
     });
 
@@ -518,7 +637,6 @@
     el.backToMailboxBtn.addEventListener('click', closeEnvelope);
     el.returnAfterReplyBtn.addEventListener('click', closeEnvelope);
 
-    // Escape 키로 우편함으로 돌아가기 지원 (전송 중 아닐 때)
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && state.activeCharacterId && !state.isSubmitting) {
         closeEnvelope();
