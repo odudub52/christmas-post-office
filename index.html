@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261216a" />
+    <link rel="stylesheet" href="./styles.css?v=20261216b" />
   </head>
   <body>
     <!-- 미세한 한지·면지 질감 오버레이 (클릭 방해 없음, 모션 없음) -->
@@ -122,10 +122,54 @@
                 <span id="vnLineCounter" class="vn-line-counter"></span>
                 <div class="vn-btn-group">
                   <button type="button" id="vnPrevLineBtn" class="vn-nav-btn">이전</button>
-                  <button type="button" id="vnNextLineBtn" class="vn-nav-btn is-primary">다음 대사</button>
+                  <button type="button" id="vnNextLineBtn" class="vn-nav-btn is-primary">다음</button>
                 </div>
               </div>
             </div>
+          </section>
+
+          <!-- 미연시 대사 바로 아래: 카톡 형식 실시간 채팅 (실제 카본 모델 호출) -->
+          <section class="messenger-card" aria-labelledby="chatHeading">
+            <div class="messenger-head">
+              <div>
+                <p class="editorial-kicker left">실시간 쪽지 대화</p>
+                <h3 id="chatHeading" class="messenger-title">
+                  <span id="chatTargetName"></span>와 짧은 대화 나누기
+                </h3>
+              </div>
+              <span class="messenger-badge">메신저 · 카본</span>
+            </div>
+
+            <div id="chatThread" class="chat-thread" aria-live="polite">
+              <!-- 카톡 형식 말풍선이 이곳에 쌓입니다 -->
+            </div>
+
+            <form id="chatForm" class="chat-composer" novalidate>
+              <div class="chat-input-row">
+                <div class="chat-name-col">
+                  <label for="chatUserNameInput" class="sr-only">유저 이름</label>
+                  <input
+                    type="text"
+                    id="chatUserNameInput"
+                    class="chat-input chat-name-input"
+                    maxlength="40"
+                    placeholder="내 이름"
+                  />
+                </div>
+                <div class="chat-msg-col">
+                  <label for="chatMessageInput" class="sr-only">메시지 입력</label>
+                  <input
+                    type="text"
+                    id="chatMessageInput"
+                    class="chat-input chat-msg-input"
+                    maxlength="300"
+                    placeholder="카톡처럼 짧은 말을 건네 보세요..."
+                  />
+                </div>
+                <button type="submit" id="chatSendBtn" class="chat-send-btn">전송</button>
+              </div>
+              <div id="chatStatusBox" class="status-box" role="status" aria-live="polite" hidden></div>
+            </form>
           </section>
 
           <!-- 선택적 첫 편지 (firstLetter가 있을 때만 표시, 비어 있으면 숨김) -->
@@ -162,6 +206,32 @@
               </p>
 
               <form id="replyForm" novalidate>
+                <!-- 유저 이름 / 호칭 입력 박스 (유저노트 위) -->
+                <div class="form-block identity-block">
+                  <div class="identity-grid">
+                    <div>
+                      <label for="letterUserNameInput" class="field-label">유저 이름</label>
+                      <input
+                        type="text"
+                        id="letterUserNameInput"
+                        class="text-input"
+                        maxlength="40"
+                        placeholder="예: 수은 (비워 두어도 괜찮아요)"
+                      />
+                    </div>
+                    <div>
+                      <label for="letterCallNameInput" class="field-label">캐릭터가 불러줄 호칭</label>
+                      <input
+                        type="text"
+                        id="letterCallNameInput"
+                        class="text-input"
+                        maxlength="40"
+                        placeholder="예: 아가씨 / 이름 / 별명"
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 <!-- 유저노트 (장기기억 전문 — 글자 수 제한 없음) -->
                 <div class="form-block user-note-block">
                   <div class="field-head-row">
@@ -265,8 +335,8 @@
       </footer>
     </div>
 
-    <script src="./config.js?v=20261216a"></script>
-    <script src="./data/characters-public.js?v=20261216a"></script>
-    <script src="./app.js?v=20261216a"></script>
+    <script src="./config.js?v=20261216b"></script>
+    <script src="./data/characters-public.js?v=20261216b"></script>
+    <script src="./app.js?v=20261216b"></script>
   </body>
 </html>

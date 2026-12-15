@@ -7,20 +7,25 @@
   const MODE = CONFIG.MODE === 'live' ? 'live' : 'test';
   const API_BASE_URL = String(CONFIG.API_BASE_URL || '').replace(/\/+$/, '');
   const MAX_REPLY_CHARS = Number(CONFIG.MAX_REPLY_CHARS) || 1000;
-  const REQUEST_TIMEOUT_MS = Number(CONFIG.REQUEST_TIMEOUT_MS) || 95000;
+  const REQUEST_TIMEOUT_MS = Number(CONFIG.REQUEST_TIMEOUT_MS) || 280000;
 
   /**
    * 탭 메모리 전용 상태 (localStorage / sessionStorage / 쿠키 / 분석도구 일절 미사용)
-   * 새로고침하면 유저노트, 작성 내용, 주고받은 답장이 완전히 사라집니다.
+   * 새로고침하면 유저 이름·호칭·유저노트·카톡 대화·편지 답장이 완전히 사라집니다.
    */
   const state = {
     activeCharacterId: null,
     vnLineIndex: 0,
     isSubmitting: false,
+    isChatSending: false,
+    userName: '',
+    userCallName: '',
     completedExchanges: Object.create(null),
     drafts: Object.create(null),
     userNotes: Object.create(null),
+    chatThreads: Object.create(null), // { [charId]: [{ role, sender, text, time }] }
     pendingRequestIds: Object.create(null),
+    pendingChatRequestIds: Object.create(null),
   };
 
   const el = {
@@ -44,6 +49,15 @@
     vnLineCounter: document.getElementById('vnLineCounter'),
     vnPrevLineBtn: document.getElementById('vnPrevLineBtn'),
     vnNextLineBtn: document.getElementById('vnNextLineBtn'),
+    // 카톡 형식 채팅 요소
+    chatTargetName: document.getElementById('chatTargetName'),
+    chatThread: document.getElementById('chatThread'),
+    chatForm: document.getElementById('chatForm'),
+    chatUserNameInput: document.getElementById('chatUserNameInput'),
+    chatMessageInput: document.getElementById('chatMessageInput'),
+    chatSendBtn: document.getElementById('chatSendBtn'),
+    chatStatusBox: document.getElementById('chatStatusBox'),
+    // 첫 편지 & 답장 요소
     firstLetterSheet: document.getElementById('firstLetterSheet'),
     letterDate: document.getElementById('letterDate'),
     letterCharacterName: document.getElementById('letterCharacterName'),
@@ -54,6 +68,8 @@
     replyComposerCard: document.getElementById('replyComposerCard'),
     replyTargetName: document.getElementById('replyTargetName'),
     replyForm: document.getElementById('replyForm'),
+    letterUserNameInput: document.getElementById('letterUserNameInput'),
+    letterCallNameInput: document.getElementById('letterCallNameInput'),
     userNoteTextarea: document.getElementById('userNoteTextarea'),
     userNoteCounter: document.getElementById('userNoteCounter'),
     replyTextarea: document.getElementById('replyTextarea'),
@@ -85,6 +101,15 @@
     return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
   }
 
+  function formatNowTime() {
+    const d = new Date();
+    const h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const period = h < 12 ? '오전' : '오후';
+    const hour12 = h % 12 || 12;
+    return `${period} ${hour12}:${m}`;
+  }
+
   function createStampSvg(variant, size) {
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
@@ -110,10 +135,7 @@
         'M12 12c-2-4-6-5-9-3 1 3 3 6 7 6M12 12c2-4 6-5 9-3-1 3-3 6-7 6M12 13v6'
       );
     } else if (variant === 'wine') {
-      path.setAttribute(
-        'd',
-        'M3 7h18v10H3zM3 7l9 6 9-6'
-      );
+      path.setAttribute('d', 'M3 7h18v10H3zM3 7l9 6 9-6');
     } else {
       path.setAttribute('d', 'M12 3l-5 7h3l-4 6h12l-4-6h3l-5-7zM12 16v5');
     }
@@ -139,10 +161,6 @@
     return svg;
   }
 
-  /**
-   * XSS 안전 텍스트 렌더러 (언어병기 「원문」<br>(한국어 번역) 자동 스타일링 지원)
-   * - innerHTML을 쓰지 않고 textContent와 DOM 노드로만 안전하게 그립니다.
-   */
   function normalizeLineBreaks(rawText) {
     return String(rawText || '')
       .replace(/<br\s*\/?>/gi, '\n')
@@ -163,7 +181,6 @@
         .map((l) => l.trim())
         .filter(Boolean);
 
-      // 블록 내부에 「...」와 (...) 병기 쌍이 섞여 있거나 단독인 경우 안전하게 분리 렌더링
       let i = 0;
       while (i < lines.length) {
         const line = lines[i];
@@ -189,6 +206,7 @@
         } else {
           const p = document.createElement('p');
           p.textContent = line;
+          if (compact) p.style.margin = '0';
           container.appendChild(p);
           i += 1;
         }
@@ -196,16 +214,17 @@
     });
   }
 
-  function setStatus(type, message) {
+  function setBoxStatus(boxEl, type, message) {
+    if (!boxEl) return;
     if (!message) {
-      el.replyStatusBox.hidden = true;
-      el.replyStatusBox.textContent = '';
-      el.replyStatusBox.className = 'status-box';
+      boxEl.hidden = true;
+      boxEl.textContent = '';
+      boxEl.className = 'status-box';
       return;
     }
-    el.replyStatusBox.hidden = false;
-    el.replyStatusBox.textContent = message;
-    el.replyStatusBox.className = `status-box ${type === 'loading' ? 'is-loading' : 'is-error'}`;
+    boxEl.hidden = false;
+    boxEl.textContent = message;
+    boxEl.className = `status-box ${type === 'loading' ? 'is-loading' : 'is-error'}`;
   }
 
   function updateCounters() {
@@ -218,6 +237,16 @@
       el.replyCounter.classList.add('over-limit');
     } else {
       el.replyCounter.classList.remove('over-limit');
+    }
+  }
+
+  function syncUserNameInputs(value) {
+    state.userName = value;
+    if (el.chatUserNameInput && el.chatUserNameInput.value !== value) {
+      el.chatUserNameInput.value = value;
+    }
+    if (el.letterUserNameInput && el.letterUserNameInput.value !== value) {
+      el.letterUserNameInput.value = value;
     }
   }
 
@@ -371,6 +400,53 @@
     el.vnNextLineBtn.textContent = isLast ? '아래에서 답장 쓰기 ↓' : '다음';
   }
 
+  function renderChatThread(char) {
+    el.chatTargetName.textContent = char.name;
+    el.chatThread.textContent = '';
+
+    const messages = state.chatThreads[char.id] || [];
+    if (messages.length === 0) {
+      const guide = document.createElement('p');
+      guide.className = 'chat-empty-guide';
+      guide.textContent = `${char.name}에게 짧은 인사를 보내면 카톡처럼 답장이 와요.`;
+      el.chatThread.appendChild(guide);
+      return;
+    }
+
+    messages.forEach((msg) => {
+      const row = document.createElement('div');
+      row.className = `chat-row ${msg.role === 'user' ? 'is-user' : 'is-assistant'}`;
+
+      const sender = document.createElement('span');
+      sender.className = 'chat-sender';
+      sender.textContent = msg.sender;
+
+      const bubbleLine = document.createElement('div');
+      bubbleLine.className = 'chat-bubble-line';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble';
+      if (msg.role === 'assistant') {
+        renderRichLetterInto(bubble, msg.text, { compact: true });
+      } else {
+        bubble.textContent = msg.text;
+      }
+
+      const time = document.createElement('span');
+      time.className = 'chat-time';
+      time.textContent = msg.time;
+
+      bubbleLine.appendChild(bubble);
+      bubbleLine.appendChild(time);
+
+      row.appendChild(sender);
+      row.appendChild(bubbleLine);
+      el.chatThread.appendChild(row);
+    });
+
+    el.chatThread.scrollTop = el.chatThread.scrollHeight;
+  }
+
   function renderReplyArea(char) {
     const completed = state.completedExchanges[char.id];
 
@@ -395,13 +471,17 @@
     el.replyComposerCard.hidden = false;
     el.exchangeCompleteArea.hidden = true;
     el.replyTargetName.textContent = char.name;
+    el.letterUserNameInput.value = state.userName;
+    el.letterCallNameInput.value = state.userCallName;
     el.userNoteTextarea.value = state.userNotes[char.id] || '';
     el.replyTextarea.value = state.drafts[char.id] || '';
+    el.letterUserNameInput.disabled = false;
+    el.letterCallNameInput.disabled = false;
     el.userNoteTextarea.disabled = false;
     el.replyTextarea.disabled = false;
     el.sendReplyBtn.disabled = false;
     el.sendReplyBtn.textContent = '답장 보내기';
-    setStatus(null, '');
+    setBoxStatus(el.replyStatusBox, null, '');
     updateCounters();
   }
 
@@ -412,14 +492,16 @@
     state.activeCharacterId = char.id;
     state.vnLineIndex = 0;
 
-    el.vnSceneLabel.textContent = char.sceneLabel || '크리스마스 우체국';
-    el.letterDate.textContent = char.letterDate || '12월의 크리스마스 우체국';
-    el.letterCharacterName.textContent = char.englishOrHanzi
-      ? `${char.name} (${char.englishOrHanzi})`
-      : char.name;
-    el.letterCharacterRole.textContent = char.role || '';
-    el.letterDividerSeal.textContent = char.sealInitial || char.name.slice(0, 1);
-    el.letterSign.textContent = char.letterSign || `${char.name} 드림`;
+    if (el.vnSceneLabel) el.vnSceneLabel.textContent = char.sceneLabel || '크리스마스 우체국';
+    if (el.letterDate) el.letterDate.textContent = char.letterDate || '12월의 크리스마스 우체국';
+    if (el.letterCharacterName) {
+      el.letterCharacterName.textContent = char.englishOrHanzi
+        ? `${char.name} (${char.englishOrHanzi})`
+        : char.name;
+    }
+    if (el.letterCharacterRole) el.letterCharacterRole.textContent = char.role || '';
+    if (el.letterDividerSeal) el.letterDividerSeal.textContent = char.sealInitial || char.name.slice(0, 1);
+    if (el.letterSign) el.letterSign.textContent = char.letterSign || `${char.name} 드림`;
 
     if (char.linkUrl && /^https?:\/\//i.test(char.linkUrl)) {
       el.characterExternalLink.href = char.linkUrl;
@@ -432,6 +514,11 @@
 
     showStandingSprite(char);
     renderVnDialogue(char);
+
+    el.chatUserNameInput.value = state.userName;
+    el.chatMessageInput.value = '';
+    setBoxStatus(el.chatStatusBox, null, '');
+    renderChatThread(char);
 
     const hasFirstLetter = Boolean(char.firstLetter && char.firstLetter.trim());
     el.firstLetterSheet.hidden = !hasFirstLetter;
@@ -450,7 +537,7 @@
   }
 
   function closeEnvelope() {
-    if (state.isSubmitting) return;
+    if (state.isSubmitting || state.isChatSending) return;
     state.activeCharacterId = null;
     el.letterView.hidden = true;
     el.mailboxView.hidden = false;
@@ -458,16 +545,27 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function lockForm(locked) {
+  function lockLetterForm(locked) {
     state.isSubmitting = locked;
+    el.letterUserNameInput.disabled = locked;
+    el.letterCallNameInput.disabled = locked;
     el.userNoteTextarea.disabled = locked;
     el.replyTextarea.disabled = locked;
     el.sendReplyBtn.disabled = locked;
-    el.backToMailboxBtn.disabled = locked;
+    el.backToMailboxBtn.disabled = locked || state.isChatSending;
     el.sendReplyBtn.textContent = locked ? '답장을 쓰는 중...' : '답장 보내기';
   }
 
-  async function requestReplyFromServer({ characterId, userReply, userNote, requestId }) {
+  function lockChatForm(locked) {
+    state.isChatSending = locked;
+    el.chatUserNameInput.disabled = locked;
+    el.chatMessageInput.disabled = locked;
+    el.chatSendBtn.disabled = locked;
+    el.backToMailboxBtn.disabled = locked || state.isSubmitting;
+    el.chatSendBtn.textContent = locked ? '입력 중...' : '전송';
+  }
+
+  async function requestReplyFromServer(payload) {
     if (!API_BASE_URL) {
       throw new Error(
         '아직 백엔드 서버 주소가 연결되지 않았어요. config.js에 Cloud Run 주소를 입력했는지 확인해 주세요.'
@@ -484,13 +582,7 @@
           'Content-Type': 'application/json',
         },
         signal: controller.signal,
-        // 허용된 필드만 POST 본문으로 전송 (URL/쿼리 문자열 금지)
-        body: JSON.stringify({
-          characterId,
-          userReply,
-          userNote,
-          requestId,
-        }),
+        body: JSON.stringify(payload),
       });
 
       let data = null;
@@ -519,7 +611,7 @@
     } catch (err) {
       if (err && err.name === 'AbortError') {
         throw new Error(
-          '긴 편지를 쓰는 데 시간이 조금 더 걸리고 있어요. 작성하신 글과 유저노트는 그대로 두었으니 잠시 후 다시 시도해 주세요.'
+          '응답 시간이 조금 길어지고 있어요. 작성하신 글은 그대로 두었으니 잠시 후 다시 시도해 주세요.'
         );
       }
       if (err instanceof TypeError) {
@@ -528,6 +620,92 @@
       throw err;
     } finally {
       window.clearTimeout(timer);
+    }
+  }
+
+  async function handleChatSubmit(event) {
+    event.preventDefault();
+    if (state.isChatSending) return;
+
+    const char = CHARACTERS.find((c) => c.id === state.activeCharacterId);
+    if (!char) return;
+
+    const text = el.chatMessageInput.value.trim();
+    if (!text) {
+      setBoxStatus(el.chatStatusBox, 'error', '보낼 메시지를 입력해 주세요.');
+      el.chatMessageInput.focus();
+      return;
+    }
+
+    const currentUserName = el.chatUserNameInput.value.trim();
+    syncUserNameInputs(currentUserName);
+
+    if (!state.pendingChatRequestIds[char.id]) {
+      state.pendingChatRequestIds[char.id] = generateRequestId();
+    }
+    const requestId = state.pendingChatRequestIds[char.id];
+
+    const existing = state.chatThreads[char.id] || [];
+    const historyForApi = existing.slice(-8).map((m) => ({
+      role: m.role === 'user' ? 'user' : 'assistant',
+      text: m.text,
+    }));
+
+    lockChatForm(true);
+    setBoxStatus(el.chatStatusBox, 'loading', `${char.name}가 답장을 입력 중이에요...`);
+
+    try {
+      let aiText = '';
+      if (MODE === 'test') {
+        await new Promise((resolve) => window.setTimeout(resolve, 450));
+        aiText = char.testModeSampleReply || '테스트 모드 예시 채팅 답장이에요.';
+      } else {
+        aiText = await requestReplyFromServer({
+          characterId: char.id,
+          mode: 'chat',
+          userReply: text,
+          userNote: (state.userNotes[char.id] || el.userNoteTextarea.value || '').trim(),
+          userName: state.userName,
+          userCallName: state.userCallName,
+          chatHistory: historyForApi,
+          requestId,
+        });
+      }
+
+      const nowTime = formatNowTime();
+      const updated = [
+        ...existing,
+        {
+          role: 'user',
+          sender: state.userName || '나',
+          text,
+          time: nowTime,
+        },
+        {
+          role: 'assistant',
+          sender: char.name,
+          text: aiText,
+          time: formatNowTime(),
+        },
+      ];
+      state.chatThreads[char.id] = updated;
+      delete state.pendingChatRequestIds[char.id];
+
+      el.chatMessageInput.value = '';
+      setBoxStatus(el.chatStatusBox, null, '');
+      renderChatThread(char);
+    } catch (err) {
+      if (err && err.code === 'DUPLICATE_REQUEST') {
+        delete state.pendingChatRequestIds[char.id];
+      }
+      setBoxStatus(
+        el.chatStatusBox,
+        'error',
+        (err && err.message) || '메시지를 보내지 못했어요. 작성한 글은 그대로 있으니 잠시 후 다시 눌러 주세요.'
+      );
+    } finally {
+      lockChatForm(false);
+      el.chatMessageInput.focus();
     }
   }
 
@@ -540,15 +718,24 @@
 
     const trimmedReply = el.replyTextarea.value.trim();
     const rawUserNote = el.userNoteTextarea.value.trim();
+    const currentUserName = el.letterUserNameInput.value.trim();
+    const currentCallName = el.letterCallNameInput.value.trim();
+
+    syncUserNameInputs(currentUserName);
+    state.userCallName = currentCallName;
 
     if (!trimmedReply) {
-      setStatus('error', '전할 답장을 한 글자 이상 적어 주세요.');
+      setBoxStatus(el.replyStatusBox, 'error', '전할 답장을 한 글자 이상 적어 주세요.');
       el.replyTextarea.focus();
       return;
     }
 
     if (trimmedReply.length > MAX_REPLY_CHARS) {
-      setStatus('error', `답장은 최대 ${MAX_REPLY_CHARS}자까지 보낼 수 있어요. 조금만 줄여서 다시 보내 주세요.`);
+      setBoxStatus(
+        el.replyStatusBox,
+        'error',
+        `답장은 최대 ${MAX_REPLY_CHARS}자까지 보낼 수 있어요. 조금만 줄여서 다시 보내 주세요.`
+      );
       el.replyTextarea.focus();
       return;
     }
@@ -558,8 +745,9 @@
     }
     const requestId = state.pendingRequestIds[char.id];
 
-    lockForm(true);
-    setStatus(
+    lockLetterForm(true);
+    setBoxStatus(
+      el.replyStatusBox,
       'loading',
       `${char.name}가 기억을 되짚으며 크리스마스 답장을 쓰는 중이에요... (1~2분 정도 걸릴 수 있어요)`
     );
@@ -572,13 +760,16 @@
         await new Promise((resolve) => window.setTimeout(resolve, 650));
         aiReplyText =
           char.testModeSampleReply ||
-          '테스트 모드 예시 답장입니다. 운영 모드에서는 유저노트와 답장을 반영한 5,000자 이상의 장문 편지가 도착합니다.';
+          '테스트 모드 예시 답장입니다. 운영 모드에서는 유저노트와 답장을 반영한 편지가 도착합니다.';
         isSample = true;
       } else {
         aiReplyText = await requestReplyFromServer({
           characterId: char.id,
+          mode: 'letter',
           userReply: trimmedReply,
           userNote: rawUserNote,
+          userName: state.userName,
+          userCallName: state.userCallName,
           requestId,
         });
       }
@@ -593,27 +784,46 @@
       delete state.userNotes[char.id];
       delete state.pendingRequestIds[char.id];
 
-      setStatus(null, '');
+      setBoxStatus(el.replyStatusBox, null, '');
       renderReplyArea(char);
       el.exchangeCompleteArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       if (err && err.code === 'DUPLICATE_REQUEST') {
         delete state.pendingRequestIds[char.id];
       }
-      setStatus(
+      setBoxStatus(
+        el.replyStatusBox,
         'error',
         (err && err.message) || '답장을 보내지 못했어요. 작성한 글과 유저노트는 그대로 있으니 잠시 후 다시 시도해 주세요.'
       );
     } finally {
-      lockForm(false);
+      lockLetterForm(false);
     }
   }
 
   function init() {
     el.eventTitle.textContent = CONFIG.EVENT_TITLE || '크리스마스 우체국';
     el.eventSubtitle.textContent = CONFIG.EVENT_SUBTITLE || '겨울밤 우편함에 도착한 일곱 통의 편지';
-    el.postmarkText.textContent = CONFIG.POSTMARK_TEXT || 'CHRISTMAS POST · DEC 25';
+    el.postmarkText.textContent = CONFIG.POSTMARK_TEXT || '12월 25일 특별 소인';
     el.modeBanner.hidden = MODE !== 'test';
+
+    el.chatUserNameInput.addEventListener('input', () => {
+      syncUserNameInputs(el.chatUserNameInput.value);
+    });
+
+    el.letterUserNameInput.addEventListener('input', () => {
+      syncUserNameInputs(el.letterUserNameInput.value);
+    });
+
+    el.letterCallNameInput.addEventListener('input', () => {
+      state.userCallName = el.letterCallNameInput.value;
+    });
+
+    el.chatMessageInput.addEventListener('input', () => {
+      if (state.activeCharacterId) {
+        delete state.pendingChatRequestIds[state.activeCharacterId];
+      }
+    });
 
     el.userNoteTextarea.addEventListener('input', () => {
       updateCounters();
@@ -651,12 +861,13 @@
       }
     });
 
+    el.chatForm.addEventListener('submit', handleChatSubmit);
     el.replyForm.addEventListener('submit', handleReplySubmit);
     el.backToMailboxBtn.addEventListener('click', closeEnvelope);
     el.returnAfterReplyBtn.addEventListener('click', closeEnvelope);
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && state.activeCharacterId && !state.isSubmitting) {
+      if (e.key === 'Escape' && state.activeCharacterId && !state.isSubmitting && !state.isChatSending) {
         closeEnvelope();
       }
     });
