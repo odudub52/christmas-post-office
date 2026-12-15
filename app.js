@@ -32,7 +32,6 @@
     envelopeList: document.getElementById('envelopeList'),
     letterView: document.getElementById('letterView'),
     backToMailboxBtn: document.getElementById('backToMailboxBtn'),
-    letterStampTag: document.getElementById('letterStampTag'),
     vnSceneLabel: document.getElementById('vnSceneLabel'),
     characterExternalLink: document.getElementById('characterExternalLink'),
     characterImage: document.getElementById('characterImage'),
@@ -245,10 +244,12 @@
       idxSpan.className = 'envelope-index';
       idxSpan.textContent = String(idx + 1).padStart(2, '0');
       postmark.appendChild(idxSpan);
-      postmark.appendChild(createPostmarkWavesSvg());
-      const codeSpan = document.createElement('span');
-      codeSpan.textContent = char.stampCode || '1225';
-      postmark.appendChild(codeSpan);
+      if (char.stampCode) {
+        postmark.appendChild(createPostmarkWavesSvg());
+        const codeSpan = document.createElement('span');
+        codeSpan.textContent = char.stampCode;
+        postmark.appendChild(codeSpan);
+      }
 
       const stamp = document.createElement('span');
       stamp.className = `stamp-box variant-${char.stampVariant || 'pine'}`;
@@ -363,11 +364,11 @@
     el.vnRolePill.textContent = char.role || '';
     renderRichLetterInto(el.vnDialogueText, lines[idx], { compact: true });
 
-    el.vnLineCounter.textContent = `대사 ${idx + 1} / ${lines.length}`;
+    el.vnLineCounter.textContent = `${idx + 1} / ${lines.length}`;
     el.vnPrevLineBtn.disabled = idx === 0;
     const isLast = idx >= lines.length - 1;
     el.vnNextLineBtn.disabled = false;
-    el.vnNextLineBtn.textContent = isLast ? '아래에서 답장 쓰기 ↓' : '다음 대사';
+    el.vnNextLineBtn.textContent = isLast ? '아래에서 답장 쓰기 ↓' : '다음';
   }
 
   function renderReplyArea(char) {
@@ -411,7 +412,6 @@
     state.activeCharacterId = char.id;
     state.vnLineIndex = 0;
 
-    el.letterStampTag.textContent = `${char.stampLabel || '우표'} · ${char.stampCode || '1225'}`;
     el.vnSceneLabel.textContent = char.sceneLabel || '크리스마스 우체국';
     el.letterDate.textContent = char.letterDate || '12월의 크리스마스 우체국';
     el.letterCharacterName.textContent = char.englishOrHanzi

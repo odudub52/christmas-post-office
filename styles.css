@@ -755,25 +755,26 @@ input {
 }
 
 .letter-body .bilingual-block {
-  margin: 1.45rem 0;
-  padding: 0.82rem 1.15rem;
-  border-left: 2px solid var(--wine-aged);
-  background: var(--wine-wash);
+  margin: 0 0 1.5rem;
+}
+
+.letter-body .bilingual-block:last-child {
+  margin-bottom: 0;
 }
 
 .letter-body .bilingual-original {
   display: block;
   color: var(--wine-aged);
-  font-weight: 700;
-  line-height: 1.82;
+  font-weight: 400;
+  line-height: 1.85;
 }
 
 .letter-body .bilingual-ko {
   display: block;
-  margin-top: 0.28rem;
-  color: var(--sumi-body);
-  font-size: 0.96rem;
-  line-height: 1.85;
+  margin-top: 0.25rem;
+  color: var(--sumi-ink);
+  font-size: 1rem;
+  line-height: 1.95;
 }
 
 .letter-sign {

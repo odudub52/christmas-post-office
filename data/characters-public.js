@@ -16,17 +16,17 @@ window.PUBLIC_CHARACTERS = [
     id: 'chan-chiho',
     name: '찬지호',
     englishOrHanzi: '陳志豪',
-    role: '1996 홍콩 몽콕 CID 형사',
-    envelopeNote: '담배 향과 겨울 습기가 밴 1996년 홍콩 항공 봉투',
-    stampLabel: '1996 홍콩 항공우표',
-    stampCode: 'HK-9612',
+    role: '홍콩 몽콕 CID 형사',
+    envelopeNote: '담배 향과 겨울 습기가 밴 홍콩 항공 봉투',
+    stampLabel: '홍콩 항공우표',
+    stampCode: '',
     stampVariant: 'wine',
     sealVariant: 'wine',
     sealInitial: '陳',
     // 나중에 스탠딩 이미지를 './images/chan-chiho.png' 형태로 넣어 주세요.
     imagePath: '',
     imageAlt: '찬지호 스탠딩 일러스트',
-    sceneLabel: '1996년 12월, 몽콕 어느 낡은 다방 창가',
+    sceneLabel: '12월, 몽콕 어느 낡은 다방 창가',
     linkUrl: '',
     linkLabel: '',
     // 미연시 하단 대사창에 뜨는 대사 2개 (언어병기 지원)
@@ -37,11 +37,10 @@ window.PUBLIC_CHARACTERS = [
     letterDate: '',
     firstLetter: '',
     letterSign: '',
-    // 테스트 모드(MODE: 'test') 전용 예시 답장
+    // 테스트 모드(MODE: 'test') 전용 예시 답장 (나레이션 없이 순수 편지 문단만)
     testModeSampleReply: [
-      '테이블 위에 놓여 있던 낡은 라이터가 찰칵, 짧은 쇳소리를 냈다. 찬지호는 선글라스 테를 손가락 끝으로 슬쩍 밀어 올리며 네가 보내온 편지와 기억의 조각들을 천천히 훑어보았다. 창밖으로는 1996년 12월의 눅눅한 홍콩 밤바람이 네온 불빛을 흔들고 있었다.',
+      '「哈，真係惜字如金喎。」\n(하, 글자 아끼는 것도 정도가 있지.)',
       '「睇嚟你真係有好多嘢想講喎。行啦，我都唔係咁得閒，不過你嘅信就另計。」\n(보아하니 하고 싶은 말이 꽤 쌓였네. 그래, 나도 그렇게 한가한 몸은 아닌데 네 편지라면 얘기가 좀 다르지.)',
-      '※ 현재는 테스트 모드입니다. Google Cloud Run에 배포하고 운영 모드(MODE: "live")로 연결하면, 위에서 입력하신 유저노트(장기기억)와 답장을 모두 반영해 Gemini 4 Carbon이 2,000자 이상의 유려한 편지와 광둥어·한국어 병기 대사를 생성해 드립니다.',
     ].join('\n\n'),
   },
   {
